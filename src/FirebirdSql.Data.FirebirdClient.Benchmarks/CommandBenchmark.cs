@@ -20,25 +20,11 @@ using BenchmarkDotNet.Attributes;
 namespace FirebirdSql.Data.FirebirdClient.Benchmarks;
 
 [Config(typeof(BenchmarkConfig))]
-public partial class CommandBenchmark
+public partial class CommandBenchmark : BenchmarkBase
 {
-	protected const string ConnectionString = "database=localhost:benchmark.fdb;user=sysdba;password=masterkey";
-
 	[Params("BIGINT", "VARCHAR(10) CHARACTER SET UTF8")]
 	public string DataType { get; set; }
 
 	[Params(100)]
 	public int Count { get; set; }
-
-	static void CreateDatabase()
-	{
-		FbConnection.CreateDatabase(ConnectionString, 16 * 1024, false, true);
-	}
-
-	[GlobalCleanup]
-	public static void GlobalCleanup()
-	{
-		FbConnection.ClearAllPools();
-		FbConnection.DropDatabase(ConnectionString);
-	}
 }
