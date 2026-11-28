@@ -76,19 +76,12 @@ public class FbDataReaderTests : FbTestsBase
 		{
 			await using (var reader = await command.ExecuteReaderAsync())
 			{
-				TestContext.Progress.WriteLine("HasRows test: before HasRows");
 				Assert.IsTrue(reader.HasRows);
-				TestContext.Progress.WriteLine("HasRows test: after HasRows");
 				Assert.IsTrue(await reader.ReadAsync());
-				TestContext.Progress.WriteLine("HasRows test: after first ReadAsync");
-				TestContext.Progress.WriteLine("HasRows test: before first GetInt32");
 				Assert.AreEqual(1, reader.GetInt32(0));
-				TestContext.Progress.WriteLine("HasRows test: after first GetInt32");
 				Assert.IsTrue(await reader.ReadAsync());
-				TestContext.Progress.WriteLine("HasRows test: after second ReadAsync");
 				Assert.AreEqual(2, reader.GetInt32(0));
 				Assert.IsFalse(await reader.ReadAsync());
-				TestContext.Progress.WriteLine("HasRows test: after EOF ReadAsync");
 				Assert.IsTrue(reader.HasRows, "HasRows describes the result, not the current position");
 			}
 		}
