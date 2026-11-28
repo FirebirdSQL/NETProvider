@@ -110,7 +110,7 @@ public sealed class FbDataReader : DbDataReader
 
 	/// <summary>
 	/// DbDataReader.HasRows: "true if the DbDataReader contains one or more rows; otherwise false." Before the first
-	/// Read this fetches one row ahead; Read then returns that row.
+	/// Read this fetches one row ahead through the async statement path; Read then returns that row.
 	/// </summary>
 	public override bool HasRows
 	{
@@ -120,7 +120,7 @@ public sealed class FbDataReader : DbDataReader
 			{
 				using (var explicitCancellation = ExplicitCancellation.Enter(CancellationToken.None, _command.Cancel))
 				{
-					_peekedRow = _command.Fetch();
+					_peekedRow = _command.FetchAsync(explicitCancellation.CancellationToken).GetAwaiter().GetResult();
 				}
 				_hasPeekedRow = true;
 				_hasRows = _peekedRow != null;
