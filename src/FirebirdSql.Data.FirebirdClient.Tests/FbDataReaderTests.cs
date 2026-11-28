@@ -81,7 +81,9 @@ public class FbDataReaderTests : FbTestsBase
 				TestContext.Progress.WriteLine("HasRows test: after HasRows");
 				Assert.IsTrue(await reader.ReadAsync());
 				TestContext.Progress.WriteLine("HasRows test: after first ReadAsync");
+				TestContext.Progress.WriteLine("HasRows test: before first GetInt32");
 				Assert.AreEqual(1, reader.GetInt32(0));
+				TestContext.Progress.WriteLine("HasRows test: after first GetInt32");
 				Assert.IsTrue(await reader.ReadAsync());
 				TestContext.Progress.WriteLine("HasRows test: after second ReadAsync");
 				Assert.AreEqual(2, reader.GetInt32(0));
