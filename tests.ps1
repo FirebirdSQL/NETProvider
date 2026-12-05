@@ -17,6 +17,10 @@ $FirebirdConfiguration = @{
 		Executable = '.\firebird.exe'
 		Args = @('-a')
 		MinimumVersion = [version]'5.0.4'
+		# The official release ships an uninitialized security database and a different firebird.conf;
+		# the test suite needs the prepared SYSDBA account and wire-crypt settings from the infrastructure archive.
+		ConfigDownload = 'https://github.com/FirebirdSQL/NETProvider-tests-infrastructure/raw/master/fb50.7z'
+		ConfigFiles = @('SECURITY5.FDB', 'firebird.conf')
 	}
 	FB40 = @{
 		Download = 'https://github.com/FirebirdSQL/NETProvider-tests-infrastructure/raw/master/fb40.7z'
@@ -64,6 +68,11 @@ function Prepare() {
 		# The embedded client is loaded as fbembed.dll; the official release only ships fbclient.dll.
 		if (!(Test-Path .\fbembed.dll)) {
 			cp .\fbclient.dll .\fbembed.dll
+		}
+		if ($selectedConfiguration.ConfigDownload) {
+			Invoke-RestMethod -Uri $selectedConfiguration.ConfigDownload -OutFile fb_config.7z
+			7z x -y -bsp0 -bso0 fb_config.7z $selectedConfiguration.ConfigFiles
+			rm fb_config.7z
 		}
 		cp -Recurse -Force .\* $testsProviderDir
 
