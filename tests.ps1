@@ -12,9 +12,11 @@ $baseDir = Split-Path -Parent $PSCommandPath
 
 $FirebirdConfiguration = @{
 	FB50 = @{
-		Download = 'https://github.com/FirebirdSQL/NETProvider-tests-infrastructure/raw/master/fb50.7z'
+		# Official 5.0.4 release. The embedded suite crashes the engine on 5.0.0 (see HasRows tests), so 5.0.4 is required.
+		Download = 'https://github.com/FirebirdSQL/firebird/releases/download/v5.0.4/Firebird-5.0.4.1812-0-windows-x64.zip'
 		Executable = '.\firebird.exe'
 		Args = @('-a')
+		MinimumVersion = [version]'5.0.4'
 	}
 	FB40 = @{
 		Download = 'https://github.com/FirebirdSQL/NETProvider-tests-infrastructure/raw/master/fb40.7z'
@@ -59,14 +61,25 @@ function Prepare() {
 		echo "Extracting $fbDownloadName"
 		7z x -bsp0 -bso0 $fbDownloadName
 		rm $fbDownloadName
+		# The embedded client is loaded as fbembed.dll; the official release only ships fbclient.dll.
+		if (!(Test-Path .\fbembed.dll)) {
+			cp .\fbclient.dll .\fbembed.dll
+		}
 		cp -Recurse -Force .\* $testsProviderDir
 
 		ni firebird.log -ItemType File | Out-Null
 
 		echo "Starting Firebird"
 		$process = Start-Process -FilePath $selectedConfiguration.Executable -ArgumentList $selectedConfiguration.Args -PassThru
-		echo "Version: $($process.MainModule.FileVersionInfo.FileVersion)"
+		$fbVersionText = $process.MainModule.FileVersionInfo.FileVersion
+		echo "Version: $fbVersionText"
 		$script:firebirdProcess = $process
+		if ($selectedConfiguration.MinimumVersion) {
+			$fbVersion = [version]([regex]::Match($fbVersionText, '\d+\.\d+\.\d+').Value)
+			if ($fbVersion -lt $selectedConfiguration.MinimumVersion) {
+				throw "Firebird $fbVersion is older than the required $($selectedConfiguration.MinimumVersion)"
+			}
+		}
 
 		echo "=== END ==="
 	}
