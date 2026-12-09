@@ -29,7 +29,7 @@ public class FbDesignTimeServices : IDesignTimeServices
 	{
 		serviceCollection.AddEntityFrameworkFirebird();
 		new EntityFrameworkRelationalDesignServicesBuilder(serviceCollection)
-			.TryAdd<IAnnotationCodeGenerator, AnnotationCodeGenerator>()
+			.TryAdd<IAnnotationCodeGenerator, FbAnnotationCodeGenerator>()
 			.TryAdd<IDatabaseModelFactory, FbDatabaseModelFactory>()
 			.TryAdd<IProviderConfigurationCodeGenerator, FbProviderCodeGenerator>()
 			.TryAddCoreServices();
