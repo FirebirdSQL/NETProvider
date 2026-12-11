@@ -195,13 +195,74 @@ sealed class AuthBlock
 		return response;
 	}
 
+	public string WireCryptPluginName { get; private set; } = FirebirdNetworkHandlingWrapper.EncryptionName;
+	public byte[] WireCryptIV { get; private set; }
+
+	// Server key info (TLV): TAG 0 key type, TAG 1 plugin list, TAG 3 "plugin\0specific data" (IV for ChaCha).
+	void ChooseWireCryptPlugin()
+	{
+		WireCryptPluginName = FirebirdNetworkHandlingWrapper.EncryptionName;
+		WireCryptIV = null;
+		if (ServerKeys == null || string.IsNullOrEmpty(SessionKeyName))
+			return;
+		string currentType = null;
+		string plugins = null;
+		var specific = new System.Collections.Generic.Dictionary<string, byte[]>();
+		for (var i = 0; i + 1 < ServerKeys.Length;)
+		{
+			var tag = ServerKeys[i];
+			var length = ServerKeys[i + 1];
+			if (i + 2 + length > ServerKeys.Length)
+				break;
+			var data = new byte[length];
+			Buffer.BlockCopy(ServerKeys, i + 2, data, 0, length);
+			i += 2 + length;
+			switch (tag)
+			{
+				case 0:
+					currentType = Encoding.UTF8.GetString(data);
+					break;
+				case 1:
+					if (currentType == SessionKeyName)
+						plugins = " " + Encoding.UTF8.GetString(data) + " ";
+					break;
+				case 3:
+					if (currentType == SessionKeyName)
+					{
+						var zero = Array.IndexOf(data, (byte)0);
+						if (zero > 0)
+						{
+							var iv = new byte[data.Length - zero - 1];
+							Buffer.BlockCopy(data, zero + 1, iv, 0, iv.Length);
+							specific[Encoding.UTF8.GetString(data, 0, zero)] = iv;
+						}
+					}
+					break;
+			}
+		}
+		if (plugins == null)
+			return;
+		foreach (var candidate in new[] { FirebirdNetworkHandlingWrapper.ChaCha64Name, FirebirdNetworkHandlingWrapper.ChaChaName, FirebirdNetworkHandlingWrapper.EncryptionName })
+		{
+			if (!plugins.Contains(" " + candidate + " "))
+				continue;
+			if (candidate != FirebirdNetworkHandlingWrapper.EncryptionName && !specific.ContainsKey(candidate))
+				continue;
+			WireCryptPluginName = candidate;
+			specific.TryGetValue(candidate, out var found);
+			WireCryptIV = found;
+			return;
+		}
+	}
+
 	public void SendWireCryptToBuffer()
 	{
 		if (WireCrypt == WireCryptOption.Disabled)
 			return;
 
+		ChooseWireCryptPlugin();
 		Connection.Xdr.Write(IscCodes.op_crypt);
-		Connection.Xdr.Write(FirebirdNetworkHandlingWrapper.EncryptionName);
+		Connection.Xdr.Write(WireCryptPluginName);
 		Connection.Xdr.Write(SessionKeyName);
 	}
 	public async ValueTask SendWireCryptToBufferAsync(CancellationToken cancellationToken = default)
@@ -209,8 +270,9 @@ sealed class AuthBlock
 		if (WireCrypt == WireCryptOption.Disabled)
 			return;
 
+		ChooseWireCryptPlugin();
 		await Connection.Xdr.WriteAsync(IscCodes.op_crypt, cancellationToken).ConfigureAwait(false);
-		await Connection.Xdr.WriteAsync(FirebirdNetworkHandlingWrapper.EncryptionName, cancellationToken).ConfigureAwait(false);
+		await Connection.Xdr.WriteAsync(WireCryptPluginName, cancellationToken).ConfigureAwait(false);
 		await Connection.Xdr.WriteAsync(SessionKeyName, cancellationToken).ConfigureAwait(false);
 	}
 

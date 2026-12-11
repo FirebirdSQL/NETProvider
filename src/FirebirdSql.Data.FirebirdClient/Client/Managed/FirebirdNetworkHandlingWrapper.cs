@@ -28,6 +28,8 @@ sealed class FirebirdNetworkHandlingWrapper : IDataProvider, ITracksIOFailure
 {
 	public const string CompressionName = "zlib";
 	public const string EncryptionName = "Arc4";
+	public const string ChaChaName = "ChaCha";
+	public const string ChaCha64Name = "ChaCha64";
 
 	const int PreferredBufferSize = 32 * 1024;
 
@@ -41,8 +43,8 @@ sealed class FirebirdNetworkHandlingWrapper : IDataProvider, ITracksIOFailure
 	Ionic.Zlib.ZlibCodec _compressor;
 	Ionic.Zlib.ZlibCodec _decompressor;
 
-	Org.BouncyCastle.Crypto.Engines.RC4Engine _decryptor;
-	Org.BouncyCastle.Crypto.Engines.RC4Engine _encryptor;
+	IWireCipher _decryptor;
+	IWireCipher _encryptor;
 
 	public FirebirdNetworkHandlingWrapper(IDataProvider dataProvider)
 	{
@@ -190,10 +192,10 @@ sealed class FirebirdNetworkHandlingWrapper : IDataProvider, ITracksIOFailure
 		_decompressor = new Ionic.Zlib.ZlibCodec(Ionic.Zlib.CompressionMode.Decompress);
 	}
 
-	public void StartEncryption(byte[] key)
+	public void StartEncryption(byte[] key, string pluginName, byte[] iv)
 	{
-		_encryptor = CreateCipher(key);
-		_decryptor = CreateCipher(key);
+		_encryptor = CreateCipher(key, pluginName, iv);
+		_decryptor = CreateCipher(key, pluginName, iv);
 	}
 
 	int ReadFromInputBuffer(byte[] buffer, int offset, int count)
@@ -279,10 +281,10 @@ sealed class FirebirdNetworkHandlingWrapper : IDataProvider, ITracksIOFailure
 		Array.Resize(ref buffer, buffer.Length * 2);
 	}
 
-	static Org.BouncyCastle.Crypto.Engines.RC4Engine CreateCipher(byte[] key)
+	static IWireCipher CreateCipher(byte[] key, string pluginName, byte[] iv)
 	{
-		var cipher = new Org.BouncyCastle.Crypto.Engines.RC4Engine();
-		cipher.Init(default, new Org.BouncyCastle.Crypto.Parameters.KeyParameter(key));
-		return cipher;
+		if (pluginName == ChaChaName || pluginName == ChaCha64Name)
+			return new ChaChaWireCipher(key, iv);
+		return new Rc4WireCipher(key);
 	}
 }
