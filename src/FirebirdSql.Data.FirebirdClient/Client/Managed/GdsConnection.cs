@@ -548,7 +548,7 @@ internal sealed class GdsConnection
 
 	internal void StartEncryption()
 	{
-		_firebirdNetworkHandlingWrapper.StartEncryption(AuthBlock.SessionKey);
+		_firebirdNetworkHandlingWrapper.StartEncryption(AuthBlock.SessionKey, AuthBlock.WireCryptPluginName, AuthBlock.WireCryptIV);
 	}
 
 	private static IPAddress GetIPAddress(string dataSource)
