@@ -16,6 +16,17 @@ $FirebirdConfiguration = @{
 		Executable = '.\firebird.exe'
 		Args = @('-a')
 	}
+	# The embedded suite crashes the Firebird 5.0.0 engine (see HasRows tests), so it runs on the official 5.0.4 release.
+	# The official release ships an uninitialized security database and a different firebird.conf, which the
+	# other FB50 suites do not work with, so this entry is used only for the embedded suite.
+	'FB50-Embedded' = @{
+		Download = 'https://github.com/FirebirdSQL/firebird/releases/download/v5.0.4/Firebird-5.0.4.1812-0-windows-x64.zip'
+		Executable = '.\firebird.exe'
+		Args = @('-a')
+		MinimumVersion = [version]'5.0.4'
+		ConfigDownload = 'https://github.com/FirebirdSQL/NETProvider-tests-infrastructure/raw/master/fb50.7z'
+		ConfigFiles = @('SECURITY5.FDB', 'firebird.conf')
+	}
 	FB40 = @{
 		Download = 'https://github.com/FirebirdSQL/NETProvider-tests-infrastructure/raw/master/fb40.7z'
 		Executable = '.\firebird.exe'
@@ -33,17 +44,22 @@ $testsProviderDir = "$testsBaseDir\bin\$Configuration\net11.0"
 
 $firebirdProcess = $null
 
+$configurationKey = $FirebirdSelection
+if ($FirebirdSelection -eq 'FB50' -and $TestSuite -eq 'Tests-FirebirdClient-Embedded') {
+	$configurationKey = 'FB50-Embedded'
+}
+
 if ($env:tests_firebird_dir) {
 	$firebirdDir = $env:tests_firebird_dir
 }
 else {
-	$firebirdDir = "$env:TEMP\fb_tests\$FirebirdSelection\"
+	$firebirdDir = "$env:TEMP\fb_tests\$configurationKey\"
 }
 
 function Prepare() {
 	echo "=== $($MyInvocation.MyCommand.Name) ==="
 
-	$selectedConfiguration = $FirebirdConfiguration[$FirebirdSelection]
+	$selectedConfiguration = $FirebirdConfiguration[$configurationKey]
 	$fbDownload = $selectedConfiguration.Download
 	$fbDownloadName = $fbDownload -Replace '.+/(.+)$','$1'
 	if (Test-Path $firebirdDir) {
@@ -58,14 +74,30 @@ function Prepare() {
 		echo "Extracting $fbDownloadName"
 		7z x -bsp0 -bso0 $fbDownloadName
 		rm $fbDownloadName
+		# The embedded client is loaded as fbembed.dll; the official release only ships fbclient.dll.
+		if (!(Test-Path .\fbembed.dll)) {
+			cp .\fbclient.dll .\fbembed.dll
+		}
+		if ($selectedConfiguration.ConfigDownload) {
+			Invoke-RestMethod -Uri $selectedConfiguration.ConfigDownload -OutFile fb_config.7z
+			7z x -y -bsp0 -bso0 fb_config.7z $selectedConfiguration.ConfigFiles
+			rm fb_config.7z
+		}
 		cp -Recurse -Force .\* $testsProviderDir
 
 		ni firebird.log -ItemType File | Out-Null
 
 		echo "Starting Firebird"
 		$process = Start-Process -FilePath $selectedConfiguration.Executable -ArgumentList $selectedConfiguration.Args -PassThru
-		echo "Version: $($process.MainModule.FileVersionInfo.FileVersion)"
+		$fbVersionText = $process.MainModule.FileVersionInfo.FileVersion
+		echo "Version: $fbVersionText"
 		$script:firebirdProcess = $process
+		if ($selectedConfiguration.MinimumVersion) {
+			$fbVersion = [version]([regex]::Match($fbVersionText, '\d+\.\d+\.\d+').Value)
+			if ($fbVersion -lt $selectedConfiguration.MinimumVersion) {
+				throw "Firebird $fbVersion is older than the required $($selectedConfiguration.MinimumVersion)"
+			}
+		}
 
 		echo "=== END ==="
 	}
