@@ -31,8 +31,23 @@ internal static class ExplicitCancellation
 			explicitCancel();
 			throw new OperationCanceledException(cancellationToken);
 		}
-		var ctr = cancellationToken.Register(explicitCancel);
+		var ctr = cancellationToken.Register(static state => CancelIgnoringErrors((Action)state), explicitCancel);
 		return new ExplicitCancel(ctr);
+	}
+
+	// The callback runs on the thread that cancels the token. For a token cancelled by a timer (CancelAfter,
+	// CancellationTokenSource(TimeSpan)) that is a timer thread, where an exception is unhandled and terminates the
+	// process. Cancelling is best effort, and a cancel that fails is dropped: the command learns of a cancel only from
+	// the server (isc_cancelled), so it then runs to completion, or fails, as if none had been requested. An I/O
+	// failure while sending the cancel still marks the connection as broken.
+	static void CancelIgnoringErrors(Action explicitCancel)
+	{
+		try
+		{
+			explicitCancel();
+		}
+		catch (Exception)
+		{ }
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
