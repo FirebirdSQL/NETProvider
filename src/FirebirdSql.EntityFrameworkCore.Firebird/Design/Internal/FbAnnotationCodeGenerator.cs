@@ -14,6 +14,7 @@
  */
 
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -47,8 +48,7 @@ public class FbAnnotationCodeGenerator : AnnotationCodeGenerator
 
 	static bool IsSharedTableRootColumn(IProperty property)
 	{
-		var storeObject = StoreObjectIdentifier.Create(property.DeclaringType, StoreObjectType.Table);
-		return storeObject != null
-			&& property.FindSharedStoreObjectRootProperty(storeObject.Value) != null;
+		return property.GetMappedStoreObjects(StoreObjectType.Table)
+			.Any(x => property.FindSharedStoreObjectRootProperty(x) != null);
 	}
 }

@@ -49,6 +49,20 @@ public class AnnotationCodeGeneratorTests
 		CollectionAssert.Contains(calls, nameof(RelationalPropertyBuilderExtensions.HasColumnName));
 	}
 
+	[Test]
+	public void PropertyMappedOnlyToSplitTableWithTruncatedNameKeepsExplicitColumnName()
+	{
+		using var db = new SplitTableContext();
+		var model = db.GetService<IDesignTimeModel>().Model;
+		var property = model.FindEntityType(typeof(SplitRoot)).FindProperty(nameof(SplitRoot.PropertyWithNameLongerThanIdentifierLimit));
+		Assert.AreNotEqual(property.Name, property.GetColumnName());
+
+		var calls = default(List<string>);
+		Assert.DoesNotThrow(() => calls = GenerateFluentApiCalls(property));
+
+		CollectionAssert.Contains(calls, nameof(RelationalPropertyBuilderExtensions.HasColumnName));
+	}
+
 	static List<string> GenerateFluentApiCalls(IProperty property)
 	{
 		var services = new ServiceCollection();
@@ -115,6 +129,28 @@ public class AnnotationCodeGeneratorTests
 				});
 			});
 		}
+	}
+
+	class SplitTableContext : DbContext
+	{
+		protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+			=> optionsBuilder.UseFirebird("database=localhost:test.fdb");
+
+		protected override void OnModelCreating(ModelBuilder modelBuilder)
+		{
+			modelBuilder.Entity<SplitRoot>(b =>
+			{
+				b.ToTable("ROOT");
+				b.SplitToTable("ROOT_EXTRA", t => t.Property(x => x.PropertyWithNameLongerThanIdentifierLimit));
+			});
+		}
+	}
+
+	class SplitRoot
+	{
+		public int Id { get; set; }
+		public int Value { get; set; }
+		public int PropertyWithNameLongerThanIdentifierLimit { get; set; }
 	}
 
 	class Root
