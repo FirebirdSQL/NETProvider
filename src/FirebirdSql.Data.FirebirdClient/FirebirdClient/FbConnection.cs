@@ -23,6 +23,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FirebirdSql.Data.Common;
 using FirebirdSql.Data.Logging;
+using FirebirdSql.Data.Telemetry;
 using Microsoft.Extensions.Logging;
 
 namespace FirebirdSql.Data.FirebirdClient;
@@ -554,7 +555,9 @@ public sealed class FbConnection : DbConnection, ICloneable
 				{
 					try
 					{
+						var createStartTimestamp = FbMetrics.StartConnectionCreate();
 						_innerConnection.Connect();
+						FbMetrics.RecordConnectionCreateTime(createStartTimestamp, _innerConnection.ConnectionStringOptions);
 					}
 					catch (OperationCanceledException ex)
 					{
@@ -650,7 +653,9 @@ public sealed class FbConnection : DbConnection, ICloneable
 				{
 					try
 					{
+						var createStartTimestamp = FbMetrics.StartConnectionCreate();
 						await _innerConnection.ConnectAsync(cancellationToken).ConfigureAwait(false);
+						FbMetrics.RecordConnectionCreateTime(createStartTimestamp, _innerConnection.ConnectionStringOptions);
 					}
 					catch (OperationCanceledException ex)
 					{
