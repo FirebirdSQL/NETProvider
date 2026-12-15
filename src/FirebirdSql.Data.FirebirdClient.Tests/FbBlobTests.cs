@@ -100,7 +100,7 @@ public class FbBlobTests : FbTestsBase
 		var insert_values = RandomNumberGenerator.GetBytes(200000);
 
 		var csb = BuildConnectionStringBuilder(ServerType, Compression, WireCrypt);
-		csb.BlobSegmentSize = 65535;
+		csb.BlobSegmentSize = 48000;
 
 		await using (var conn = new FbConnection(csb.ToString()))
 		{
