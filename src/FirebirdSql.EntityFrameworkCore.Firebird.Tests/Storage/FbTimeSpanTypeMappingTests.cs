@@ -27,7 +27,9 @@ public class FbTimeSpanTypeMappingTests
 	[Test]
 	public void GeneratesTimeLiteral()
 	{
+#pragma warning disable EF1001
 		var mapping = new FbTimeSpanTypeMapping("TIME", FbDbType.Time);
+#pragma warning restore EF1001
 
 		Assert.AreEqual("CAST('07:08:09.1234' AS TIME)", mapping.GenerateSqlLiteral(new TimeSpan(0, 7, 8, 9, 123) + TimeSpan.FromTicks(4000)));
 	}
