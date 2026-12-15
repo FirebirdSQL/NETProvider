@@ -29,8 +29,8 @@ namespace FirebirdSql.Data.FirebirdClient.Benchmarks;
 
 class BenchmarkConfig : ManualConfig
 {
-	static readonly IToolchain Net100Toolchain =
-		CsProjCoreToolchain.From(new NetCoreAppSettings("net10.0", null, ".NET 10"));
+	static readonly IToolchain Net110Toolchain =
+		CsProjCoreToolchain.From(new NetCoreAppSettings("net11.0", null, ".NET 11"));
 
 	public BenchmarkConfig()
 	{
@@ -39,17 +39,17 @@ class BenchmarkConfig : ManualConfig
 
 		AddJob(
 			baseJob
-				.WithToolchain(Net100Toolchain)
+				.WithToolchain(Net110Toolchain)
 				.WithCustomBuildConfiguration("ReleaseNuGet")
-				.WithId("NuGet100")
+				.WithId("NuGet110")
 				.AsBaseline()
 		);
 
 		AddJob(
 			baseJob
-				.WithToolchain(Net100Toolchain)
+				.WithToolchain(Net110Toolchain)
 				.WithCustomBuildConfiguration("Release")
-				.WithId("Core100")
+				.WithId("Core110")
 		);
 
 		AddDiagnoser(MemoryDiagnoser.Default);
