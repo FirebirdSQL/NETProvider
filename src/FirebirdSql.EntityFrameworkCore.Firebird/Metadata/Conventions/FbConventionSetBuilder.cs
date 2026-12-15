@@ -15,6 +15,7 @@
 
 //$Authors = Jiri Cincura (jiri@cincura.net)
 
+using FirebirdSql.EntityFrameworkCore.Firebird.Infrastructure.Internal;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions.Infrastructure;
@@ -24,16 +25,20 @@ namespace FirebirdSql.EntityFrameworkCore.Firebird.Metadata.Conventions;
 
 public class FbConventionSetBuilder : RelationalConventionSetBuilder
 {
-	public FbConventionSetBuilder(ProviderConventionSetBuilderDependencies dependencies, RelationalConventionSetBuilderDependencies relationalDependencies)
+	readonly int _maxIdentifierLength;
+
+	public FbConventionSetBuilder(ProviderConventionSetBuilderDependencies dependencies, RelationalConventionSetBuilderDependencies relationalDependencies, IFbOptions fbOptions)
 		: base(dependencies, relationalDependencies)
-	{ }
+	{
+		_maxIdentifierLength = fbOptions.MaxIdentifierLength;
+	}
 
 	public override ConventionSet CreateConventionSet()
 	{
 		var conventionSet = base.CreateConventionSet();
 
 		conventionSet.Add(new FbValueGenerationStrategyConvention(Dependencies, RelationalDependencies));
-		conventionSet.Add(new RelationalMaxIdentifierLengthConvention(31, Dependencies, RelationalDependencies));
+		conventionSet.Add(new RelationalMaxIdentifierLengthConvention(_maxIdentifierLength, Dependencies, RelationalDependencies));
 
 		conventionSet.Replace<StoreGenerationConvention>(new FbStoreGenerationConvention(Dependencies, RelationalDependencies));
 		conventionSet.Replace<ValueGenerationConvention>(new FbValueGenerationConvention(Dependencies, RelationalDependencies));
