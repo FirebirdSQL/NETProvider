@@ -12,13 +12,18 @@ $baseDir = Split-Path -Parent $PSCommandPath
 
 $FirebirdConfiguration = @{
 	FB50 = @{
-		# Official 5.0.4 release. The embedded suite crashes the engine on 5.0.0 (see HasRows tests), so 5.0.4 is required.
+		Download = 'https://github.com/FirebirdSQL/NETProvider-tests-infrastructure/raw/master/fb50.7z'
+		Executable = '.\firebird.exe'
+		Args = @('-a')
+	}
+	# The embedded suite crashes the Firebird 5.0.0 engine (see HasRows tests), so it runs on the official 5.0.4 release.
+	# The official release ships an uninitialized security database and a different firebird.conf, which the
+	# other FB50 suites do not work with, so this entry is used only for the embedded suite.
+	'FB50-Embedded' = @{
 		Download = 'https://github.com/FirebirdSQL/firebird/releases/download/v5.0.4/Firebird-5.0.4.1812-0-windows-x64.zip'
 		Executable = '.\firebird.exe'
 		Args = @('-a')
 		MinimumVersion = [version]'5.0.4'
-		# The official release ships an uninitialized security database and a different firebird.conf;
-		# the test suite needs the prepared SYSDBA account and wire-crypt settings from the infrastructure archive.
 		ConfigDownload = 'https://github.com/FirebirdSQL/NETProvider-tests-infrastructure/raw/master/fb50.7z'
 		ConfigFiles = @('SECURITY5.FDB', 'firebird.conf')
 	}
@@ -40,17 +45,22 @@ $testsProviderDir = "$testsBaseDir\bin\$Configuration\$frameworkVersion"
 
 $firebirdProcess = $null
 
+$configurationKey = $FirebirdSelection
+if ($FirebirdSelection -eq 'FB50' -and $TestSuite -eq 'Tests-FirebirdClient-Embedded') {
+	$configurationKey = 'FB50-Embedded'
+}
+
 if ($env:tests_firebird_dir) {
 	$firebirdDir = $env:tests_firebird_dir
 }
 else {
-	$firebirdDir = "$env:TEMP\fb_tests\$FirebirdSelection\"
+	$firebirdDir = "$env:TEMP\fb_tests\$configurationKey\"
 }
 
 function Prepare() {
 	echo "=== $($MyInvocation.MyCommand.Name) ==="
 
-	$selectedConfiguration = $FirebirdConfiguration[$FirebirdSelection]
+	$selectedConfiguration = $FirebirdConfiguration[$configurationKey]
 	$fbDownload = $selectedConfiguration.Download
 	$fbDownloadName = $fbDownload -Replace '.+/(.+)$','$1'
 	if (Test-Path $firebirdDir) {
