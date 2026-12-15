@@ -23,7 +23,7 @@ namespace FirebirdSql.Data.FirebirdClient;
 /// <remarks>
 /// Subscribe with <c>TracerProviderBuilder.AddSource(FbTelemetry.ActivitySourceName)</c>
 /// and <c>MeterProviderBuilder.AddMeter(FbTelemetry.MeterName)</c>.
-/// Nothing is collected, and nothing is allocated, while no listener is subscribed.
+/// While no listener is subscribed, nothing is collected and no telemetry object is created per command or connection.
 /// </remarks>
 public static class FbTelemetry
 {
