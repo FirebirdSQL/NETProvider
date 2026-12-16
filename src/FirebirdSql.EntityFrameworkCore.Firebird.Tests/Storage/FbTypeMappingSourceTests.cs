@@ -34,13 +34,14 @@ public class FbTypeMappingSourceTests
 	public void DiffsMigrationSnapshotWithExplicitStoreType(Type clrType, string storeType)
 	{
 		using var context = new MappingContext(clrType);
-		var current = context.GetService<IDesignTimeModel>().Model.GetRelationalModel();
+		var currentModel = context.GetService<IDesignTimeModel>().Model;
+		Assert.AreEqual(clrType, Nullable.GetUnderlyingType(currentModel.FindEntityType("MappingEntity").FindProperty("Value").ClrType));
 		var snapshot = new MappingSnapshot(clrType, storeType).Model;
 		var previous = context.GetService<IModelRuntimeInitializer>()
 			.Initialize(snapshot, designTime: true)
 			.GetRelationalModel();
 
-		var operations = context.GetService<IMigrationsModelDiffer>().GetDifferences(current, previous);
+		var operations = context.GetService<IMigrationsModelDiffer>().GetDifferences(currentModel.GetRelationalModel(), previous);
 
 		var rename = operations.OfType<RenameTableOperation>().Single();
 		Assert.AreEqual("Current", rename.Name);
@@ -50,7 +51,9 @@ public class FbTypeMappingSourceTests
 	sealed class MappingContext(Type clrType) : DbContext
 	{
 		protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-			=> optionsBuilder.UseFirebird("database=localhost:unused.fdb");
+			=> optionsBuilder
+				.EnableServiceProviderCaching(false)
+				.UseFirebird("database=localhost:unused.fdb");
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 			=> ConfigureEntity(modelBuilder, clrType, "Current");
