@@ -321,7 +321,7 @@ public class FbConnectionStringBuilder : DbConnectionStringBuilder
 
 	[Category("Advanced")]
 	[DisplayName("BlobSegmentSize")]
-	[Description("The size (in bytes) of blob segments. BlobSegmentSize may be in the range 512-65535 bytes.")]
+	[Description("The size (in bytes) of blob segments. BlobSegmentSize may be in the range 512-65535 bytes. Values above 65533 require Firebird 3.0+.")]
 	[DefaultValue(Common.ConnectionString.DefaultValueBlobSegmentSize)]
 	public int BlobSegmentSize
 	{
