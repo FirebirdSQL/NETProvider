@@ -32,4 +32,7 @@ public class FbDbContextOptionsBuilder : RelationalDbContextOptionsBuilder<FbDbC
 
 	public virtual FbDbContextOptionsBuilder WithExplicitStringLiteralTypes(bool explicitStringLiteralTypes = true)
 		=> WithOption(e => e.WithExplicitStringLiteralTypes(explicitStringLiteralTypes));
+
+	public virtual FbDbContextOptionsBuilder WithMaxIdentifierLength(int maxIdentifierLength)
+		=> WithOption(e => e.WithMaxIdentifierLength(maxIdentifierLength));
 }

@@ -23,4 +23,5 @@ public interface IFbOptions : ISingletonOptions
 {
 	bool ExplicitParameterTypes { get; }
 	bool ExplicitStringLiteralTypes { get; }
+	int MaxIdentifierLength { get; }
 }

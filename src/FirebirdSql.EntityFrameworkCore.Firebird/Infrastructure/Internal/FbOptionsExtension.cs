@@ -28,6 +28,7 @@ public class FbOptionsExtension : RelationalOptionsExtension
 	DbContextOptionsExtensionInfo _info;
 	bool? _explicitParameterTypes;
 	bool? _explicitStringLiteralTypes;
+	int? _maxIdentifierLength;
 
 	public FbOptionsExtension()
 	{ }
@@ -37,6 +38,7 @@ public class FbOptionsExtension : RelationalOptionsExtension
 	{
 		_explicitParameterTypes = copyFrom._explicitParameterTypes;
 		_explicitStringLiteralTypes = copyFrom._explicitStringLiteralTypes;
+		_maxIdentifierLength = copyFrom._maxIdentifierLength;
 	}
 
 	protected override RelationalOptionsExtension Clone()
@@ -48,6 +50,7 @@ public class FbOptionsExtension : RelationalOptionsExtension
 	public override DbContextOptionsExtensionInfo Info => _info ??= new ExtensionInfo(this);
 	public virtual bool? ExplicitParameterTypes => _explicitParameterTypes;
 	public virtual bool? ExplicitStringLiteralTypes => _explicitStringLiteralTypes;
+	public virtual int? MaxIdentifierLength => _maxIdentifierLength;
 
 	public virtual FbOptionsExtension WithExplicitParameterTypes(bool explicitParameterTypes)
 	{
@@ -63,6 +66,15 @@ public class FbOptionsExtension : RelationalOptionsExtension
 		return clone;
 	}
 
+	public virtual FbOptionsExtension WithMaxIdentifierLength(int maxIdentifierLength)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxIdentifierLength);
+
+		var clone = (FbOptionsExtension)Clone();
+		clone._maxIdentifierLength = maxIdentifierLength;
+		return clone;
+	}
+
 	sealed class ExtensionInfo : RelationalExtensionInfo
 	{
 		int? _serviceProviderHash;
@@ -75,7 +87,16 @@ public class FbOptionsExtension : RelationalOptionsExtension
 
 		public override int GetServiceProviderHashCode()
 		{
-			return _serviceProviderHash ??= HashCode.Combine(base.GetServiceProviderHashCode(), Extension._explicitParameterTypes, Extension._explicitStringLiteralTypes);
+			return _serviceProviderHash ??= HashCode.Combine(base.GetServiceProviderHashCode(), Extension._explicitParameterTypes, Extension._explicitStringLiteralTypes, Extension._maxIdentifierLength);
+		}
+
+		public override bool ShouldUseSameServiceProvider(DbContextOptionsExtensionInfo other)
+		{
+			return other is ExtensionInfo otherInfo
+				&& base.ShouldUseSameServiceProvider(other)
+				&& Extension._explicitParameterTypes == otherInfo.Extension._explicitParameterTypes
+				&& Extension._explicitStringLiteralTypes == otherInfo.Extension._explicitStringLiteralTypes
+				&& Extension._maxIdentifierLength == otherInfo.Extension._maxIdentifierLength;
 		}
 
 		public override void PopulateDebugInfo(IDictionary<string, string> debugInfo)
