@@ -17,16 +17,19 @@
 
 using System;
 using System.Linq;
+using FirebirdSql.EntityFrameworkCore.Firebird.Storage.Internal;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
+using Microsoft.EntityFrameworkCore.Storage;
 using NUnit.Framework;
 
 namespace FirebirdSql.EntityFrameworkCore.Firebird.Tests.Storage;
 
+#pragma warning disable EF1001
 public class FbTypeMappingSourceTests
 {
 	[TestCase(typeof(DateOnly), "DATE")]
@@ -34,13 +37,18 @@ public class FbTypeMappingSourceTests
 	public void DiffsMigrationSnapshotWithExplicitStoreType(Type clrType, string storeType)
 	{
 		using var context = new MappingContext(clrType);
+		var mapping = context.GetService<IRelationalTypeMappingSource>().FindMapping(clrType, storeType);
+		Assert.AreEqual(
+			clrType == typeof(DateOnly) ? typeof(FbDateOnlyTypeMapping) : typeof(FbTimeOnlyTypeMapping),
+			mapping.GetType());
+
 		var currentModel = context.GetService<IDesignTimeModel>().Model;
-		Assert.AreEqual(clrType, Nullable.GetUnderlyingType(currentModel.FindEntityType("MappingEntity").FindProperty("Value").ClrType));
 		var snapshot = new MappingSnapshot(clrType, storeType).Model;
 		var previous = context.GetService<IModelRuntimeInitializer>()
 			.Initialize(snapshot, designTime: true)
 			.GetRelationalModel();
 
+		// The rename pairs the tables so the differ compares their columns.
 		var operations = context.GetService<IMigrationsModelDiffer>().GetDifferences(currentModel.GetRelationalModel(), previous);
 
 		var rename = operations.OfType<RenameTableOperation>().Single();
@@ -73,3 +81,4 @@ public class FbTypeMappingSourceTests
 		return entity.Property(typeof(Nullable<>).MakeGenericType(clrType), "Value");
 	}
 }
+#pragma warning restore EF1001
