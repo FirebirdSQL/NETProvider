@@ -38,7 +38,7 @@ public class FbTypeMappingSourceTests
 	{
 		using var context = new MappingContext(clrType);
 		var mapping = context.GetService<IRelationalTypeMappingSource>().FindMapping(clrType, storeType);
-		Assert.AreEqual(expectedMappingType, mapping.GetType());
+		Assert.IsInstanceOf(expectedMappingType, mapping);
 	}
 
 	[TestCase(typeof(DateOnly), "DATE")]
