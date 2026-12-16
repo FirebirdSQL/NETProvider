@@ -32,16 +32,20 @@ namespace FirebirdSql.EntityFrameworkCore.Firebird.Tests.Storage;
 #pragma warning disable EF1001
 public class FbTypeMappingSourceTests
 {
+	[TestCase(typeof(DateOnly), "DATE", typeof(FbDateOnlyTypeMapping))]
+	[TestCase(typeof(TimeOnly), "TIME", typeof(FbTimeOnlyTypeMapping))]
+	public void FindsMappingForExplicitStoreType(Type clrType, string storeType, Type expectedMappingType)
+	{
+		using var context = new MappingContext(clrType);
+		var mapping = context.GetService<IRelationalTypeMappingSource>().FindMapping(clrType, storeType);
+		Assert.AreEqual(expectedMappingType, mapping.GetType());
+	}
+
 	[TestCase(typeof(DateOnly), "DATE")]
 	[TestCase(typeof(TimeOnly), "TIME")]
 	public void DiffsMigrationSnapshotWithExplicitStoreType(Type clrType, string storeType)
 	{
 		using var context = new MappingContext(clrType);
-		var mapping = context.GetService<IRelationalTypeMappingSource>().FindMapping(clrType, storeType);
-		Assert.AreEqual(
-			clrType == typeof(DateOnly) ? typeof(FbDateOnlyTypeMapping) : typeof(FbTimeOnlyTypeMapping),
-			mapping.GetType());
-
 		var currentModel = context.GetService<IDesignTimeModel>().Model;
 		var snapshot = new MappingSnapshot(clrType, storeType).Model;
 		var previous = context.GetService<IModelRuntimeInitializer>()
