@@ -149,6 +149,16 @@ public class FbTypeMappingSource : RelationalTypeMappingSource
 
 			if (_storeTypeMappings.TryGetValue(storeTypeName, out var mapping) || _storeTypeMappings.TryGetValue(storeTypeNameBase, out mapping))
 			{
+				if (mapping == _date && clrType == typeof(DateOnly))
+				{
+					return _dateOnly;
+				}
+
+				if (mapping == _timeSpan && clrType == typeof(TimeOnly))
+				{
+					return _timeOnly;
+				}
+
 				return clrType == null || mapping.ClrType == clrType
 					? mapping
 					: null;
