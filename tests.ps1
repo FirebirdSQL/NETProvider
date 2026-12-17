@@ -28,9 +28,6 @@ $FirebirdConfiguration = @{
 	}
 }
 
-$testsBaseDir = "$baseDir\src\FirebirdSql.Data.FirebirdClient.Tests"
-$testsProviderDir = "$testsBaseDir\bin\$Configuration\net11.0"
-
 $firebirdProcess = $null
 
 if ($env:tests_firebird_dir) {
@@ -120,46 +117,22 @@ function Tests-FirebirdClient-Embedded() {
 	Tests-FirebirdClient 'Embedded' $False 'Disabled'
 }
 function Tests-FirebirdClient($serverType, $compression, $wireCrypt) {
-	pushd $testsProviderDir
-	try {
-		.\FirebirdSql.Data.FirebirdClient.Tests.exe --labels=All "--where=(ServerType==$serverType && Compression==$compression && WireCrypt==$wireCrypt) || Category==NoServer"
-		Check-ExitCode
-	}
-	finally {
-		popd
-	}
+	dotnet test --project "$baseDir\src\FirebirdSql.Data.FirebirdClient.Tests\FirebirdSql.Data.FirebirdClient.Tests.csproj" --no-build -c $Configuration --output Detailed --filter "FullyQualifiedName~\($serverType\,$compression\,$wireCrypt\)|Category=NoServer"
+	Check-ExitCode
 }
 
 function Tests-EF6() {
-	pushd "$baseDir\src\EntityFramework.Firebird.Tests\bin\$Configuration\net11.0"
-	try {
-		.\EntityFramework.Firebird.Tests.exe --labels=All
-		Check-ExitCode
-	}
-	finally {
-		popd
-	}
+	dotnet test --project "$baseDir\src\EntityFramework.Firebird.Tests\EntityFramework.Firebird.Tests.csproj" --no-build -c $Configuration --output Detailed
+	Check-ExitCode
 }
 
 function Tests-EFCore() {
-	pushd "$baseDir\src\FirebirdSql.EntityFrameworkCore.Firebird.Tests\bin\$Configuration\net11.0"
-	try {
-		.\FirebirdSql.EntityFrameworkCore.Firebird.Tests.exe --labels=All
-		Check-ExitCode
-	}
-	finally {
-		popd
-	}
+	dotnet test --project "$baseDir\src\FirebirdSql.EntityFrameworkCore.Firebird.Tests\FirebirdSql.EntityFrameworkCore.Firebird.Tests.csproj" --no-build -c $Configuration --output Detailed
+	Check-ExitCode
 }
 function Tests-EFCore-Functional() {
-	pushd "$baseDir\src\FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests"
-	try {
-		dotnet test --no-build -c $Configuration
-		Check-ExitCode
-	}
-	finally {
-		popd
-	}
+	dotnet test --project "$baseDir\src\FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests\FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.csproj" --no-build -c $Configuration
+	Check-ExitCode
 }
 
 try {
