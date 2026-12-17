@@ -58,7 +58,8 @@ function Prepare() {
 		echo "Extracting $fbDownloadName"
 		7z x -bsp0 -bso0 $fbDownloadName
 		rm $fbDownloadName
-		cp -Recurse -Force .\* $testsProviderDir
+
+		$env:NETPROVIDER_TESTS_FBCLIENT_PATH = Join-Path (Resolve-Path .) 'fbclient.dll'
 
 		ni firebird.log -ItemType File | Out-Null
 

@@ -36,6 +36,9 @@ public class FbTestsSetup
 	internal const bool Pooling = false;
 	internal const int PageSize = 16384;
 	internal const bool ForcedWrite = false;
+	internal const string FbClientPathEnvironmentVariable = "NETPROVIDER_TESTS_FBCLIENT_PATH";
+
+	internal static string FbClientPath => Environment.GetEnvironmentVariable(FbClientPathEnvironmentVariable);
 
 	private static HashSet<(FbServerType, bool, FbWireCrypt)> _initalized = new HashSet<(FbServerType, bool, FbWireCrypt)>();
 
