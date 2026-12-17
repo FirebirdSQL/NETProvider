@@ -36,6 +36,8 @@ class FbServerTypeTestFixtureSource
 
 	public static IEnumerable Embedded()
 	{
+		if (string.IsNullOrEmpty(FbTestsSetup.FbClientPath))
+			yield break;
 		yield return CreateTestFixtureData(FbServerType.Embedded, false, FbWireCrypt.Disabled);
 	}
 

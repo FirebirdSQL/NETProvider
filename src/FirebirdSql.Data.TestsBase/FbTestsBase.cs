@@ -197,6 +197,10 @@ end";
 		}
 		builder.Port = FbTestsSetup.Port;
 		builder.ServerType = serverType;
+		if (serverType == FbServerType.Embedded)
+		{
+			builder.ClientLibrary = FbTestsSetup.FbClientPath;
+		}
 		return builder;
 	}
 
@@ -213,6 +217,10 @@ end";
 		builder.ServerType = serverType;
 		builder.Compression = compression;
 		builder.WireCrypt = wireCrypt;
+		if (serverType == FbServerType.Embedded)
+		{
+			builder.ClientLibrary = FbTestsSetup.FbClientPath;
+		}
 		return builder;
 	}
 
