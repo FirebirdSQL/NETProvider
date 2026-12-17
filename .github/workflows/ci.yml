@@ -16,50 +16,69 @@ env:
 
 jobs:
   ci:
+    name: ${{ matrix.FIREBIRD_SELECTION }} - ${{ matrix.TEST_SUITE.name }}
     runs-on: windows-2025
     strategy:
       fail-fast: false
       matrix:
         FIREBIRD_SELECTION: [FB30, FB40, FB50]
-        TEST_SUITE: [Tests-FirebirdClient-Default-Compression-CryptRequired, Tests-FirebirdClient-Default-NoCompression-CryptRequired, Tests-FirebirdClient-Default-Compression-CryptDisabled, Tests-FirebirdClient-Default-NoCompression-CryptDisabled, Tests-FirebirdClient-Embedded, Tests-EFCore, Tests-EFCore-Functional, Tests-EF6]
+        TEST_SUITE:
+          - name: FirebirdClient-Default-Compression-CryptRequired
+            project: FirebirdSql.Data.FirebirdClient.Tests
+            filter: 'FullyQualifiedName~\(Default\,True\,Required\)|Category=NoServer'
+          - name: FirebirdClient-Default-NoCompression-CryptRequired
+            project: FirebirdSql.Data.FirebirdClient.Tests
+            filter: 'FullyQualifiedName~\(Default\,False\,Required\)|Category=NoServer'
+          - name: FirebirdClient-Default-Compression-CryptDisabled
+            project: FirebirdSql.Data.FirebirdClient.Tests
+            filter: 'FullyQualifiedName~\(Default\,True\,Disabled\)|Category=NoServer'
+          - name: FirebirdClient-Default-NoCompression-CryptDisabled
+            project: FirebirdSql.Data.FirebirdClient.Tests
+            filter: 'FullyQualifiedName~\(Default\,False\,Disabled\)|Category=NoServer'
+          - name: FirebirdClient-Embedded
+            project: FirebirdSql.Data.FirebirdClient.Tests
+            filter: 'FullyQualifiedName~\(Embedded\,False\,Disabled\)|Category=NoServer'
+          - name: EFCore
+            project: FirebirdSql.EntityFrameworkCore.Firebird.Tests
+            filter: 'FullyQualifiedName~.'
+          - name: EFCore-Functional
+            project: FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests
+            filter: 'FullyQualifiedName~.'
+          - name: EF6
+            project: EntityFramework.Firebird.Tests
+            filter: 'FullyQualifiedName~.'
     timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-        
+
       - name: .NET 11.0
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 11.0.x
 
       - name: Build
+        run: .\build.ps1 -Configuration ${{ env.CONFIGURATION }}
+        shell: pwsh
+
+      - name: Firebird
         run: |
-          try {
-            .\build.ps1 -Configuration ${{ env.CONFIGURATION }}
-            exit $LASTEXITCODE
-          }
-          catch {
-            echo $_
-            exit 1
-          }
-        shell: powershell
+          $firebirdDir = Join-Path $env:RUNNER_TEMP 'firebird'
+          $archive = Join-Path $env:RUNNER_TEMP 'firebird.7z'
+          Invoke-WebRequest -Uri "https://github.com/FirebirdSQL/NETProvider-tests-infrastructure/raw/master/$('${{ matrix.FIREBIRD_SELECTION }}'.ToLower()).7z" -OutFile $archive
+          7z x -bsp0 -bso0 "-o$firebirdDir" $archive
+          New-Item (Join-Path $firebirdDir 'firebird.log') -ItemType File | Out-Null
+          Add-Content $env:GITHUB_ENV "NETPROVIDER_TESTS_FBCLIENT_PATH=$(Join-Path $firebirdDir 'fbclient.dll')"
+          $process = Start-Process -FilePath (Join-Path $firebirdDir 'firebird.exe') -ArgumentList '-a' -WorkingDirectory $firebirdDir -PassThru
+          echo "Version: $($process.MainModule.FileVersionInfo.FileVersion)"
+        shell: pwsh
 
       - name: Tests
-        run: |
-          try {
-            $env:tests_firebird_dir = 'C:\firebird'
-
-            .\tests.ps1 -Configuration ${{ env.CONFIGURATION }} -FirebirdSelection ${{ matrix.FIREBIRD_SELECTION }} -TestSuite ${{ matrix.TEST_SUITE }}
-            exit $LASTEXITCODE
-          }
-          catch {
-            echo $_
-            exit 1
-          }
-        shell: powershell
+        run: dotnet test --project 'src\${{ matrix.TEST_SUITE.project }}\${{ matrix.TEST_SUITE.project }}.csproj' --no-build -c ${{ env.CONFIGURATION }} --output Detailed --filter "${{ matrix.TEST_SUITE.filter }}"
+        shell: pwsh
 
       - name: Publish Artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: 'ci_${{ matrix.TEST_SUITE }}_${{ matrix.FIREBIRD_SELECTION }}_${{ env.CONFIGURATION }}'
+          name: 'ci_${{ matrix.TEST_SUITE.name }}_${{ matrix.FIREBIRD_SELECTION }}_${{ env.CONFIGURATION }}'
           path: '.\\out\\'
