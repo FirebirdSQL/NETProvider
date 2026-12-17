@@ -36,10 +36,13 @@ jobs:
             filter: 'FullyQualifiedName~\(Embedded\,False\,Disabled\)|Category=NoServer'
           - name: Tests-EFCore
             project: FirebirdSql.EntityFrameworkCore.Firebird.Tests
+            filter: 'FullyQualifiedName~.'
           - name: Tests-EFCore-Functional
             project: FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests
+            filter: 'FullyQualifiedName~.'
           - name: Tests-EF6
             project: EntityFramework.Firebird.Tests
+            filter: 'FullyQualifiedName~.'
     timeout-minutes: 120
     steps:
       - name: Checkout
@@ -67,7 +70,7 @@ jobs:
         shell: pwsh
 
       - name: Tests
-        run: dotnet test --project 'src\${{ matrix.TEST_SUITE.project }}\${{ matrix.TEST_SUITE.project }}.csproj' --no-build -c ${{ env.CONFIGURATION }} --output Detailed ${{ matrix.TEST_SUITE.filter && format('--filter "{0}"', matrix.TEST_SUITE.filter) || '' }}
+        run: dotnet test --project 'src\${{ matrix.TEST_SUITE.project }}\${{ matrix.TEST_SUITE.project }}.csproj' --no-build -c ${{ env.CONFIGURATION }} --output Detailed --filter "${{ matrix.TEST_SUITE.filter }}"
         shell: pwsh
 
       - name: Publish Artifacts
