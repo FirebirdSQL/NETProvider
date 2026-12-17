@@ -28,6 +28,7 @@ namespace FirebirdSql.EntityFrameworkCore.Firebird.Query.ExpressionTranslators.I
 public class FbStringStartsWithTranslator : IMethodCallTranslator
 {
 	static readonly MethodInfo StartsWithMethod = typeof(string).GetRuntimeMethod(nameof(string.StartsWith), new[] { typeof(string) });
+	static readonly MethodInfo StartsWithCharMethod = typeof(string).GetRuntimeMethod(nameof(string.StartsWith), new[] { typeof(char) });
 
 	readonly FbSqlExpressionFactory _fbSqlExpressionFactory;
 
@@ -38,40 +39,36 @@ public class FbStringStartsWithTranslator : IMethodCallTranslator
 
 	public SqlExpression Translate(SqlExpression instance, MethodInfo method, IReadOnlyList<SqlExpression> arguments, IDiagnosticsLogger<DbLoggerCategory.Query> logger)
 	{
-		if (!method.Equals(StartsWithMethod))
+		if (method != StartsWithMethod && method != StartsWithCharMethod)
 			return null;
 
-		var patternExpression = _fbSqlExpressionFactory.ApplyDefaultTypeMapping(arguments[0]);
-		var patternConstantExpression = patternExpression as SqlConstantExpression;
-		var likePatternExpression = patternConstantExpression != null
-			? (SqlExpression)_fbSqlExpressionFactory.Constant(((string)patternConstantExpression.Value) + "%")
-			: (SqlExpression)_fbSqlExpressionFactory.Add(patternExpression, _fbSqlExpressionFactory.Constant("%"));
-		var startsWithExpression = _fbSqlExpressionFactory.AndAlso(
-			_fbSqlExpressionFactory.Like(
-				instance,
-				likePatternExpression),
-			_fbSqlExpressionFactory.Equal(
-				_fbSqlExpressionFactory.ApplyDefaultTypeMapping(_fbSqlExpressionFactory.Function(
-					"LEFT",
-					new[] {
-							instance,
-							_fbSqlExpressionFactory.Function(
-								"CHAR_LENGTH",
-								new[] { patternExpression },
-								true,
-								new[] { true },
-								typeof(int)) },
-					true,
-					new[] { true, true },
-					instance.Type)),
-				patternExpression));
-		var matchingExpression = patternConstantExpression != null
-			? (SqlExpression)((string)patternConstantExpression.Value == string.Empty ? _fbSqlExpressionFactory.Constant(true) : startsWithExpression)
-			: (SqlExpression)_fbSqlExpressionFactory.OrElse(
-				startsWithExpression,
-				_fbSqlExpressionFactory.Equal(
-					_fbSqlExpressionFactory.Function("CHAR_LENGTH", new[] { patternExpression }, true, new[] { true }, typeof(int)),
-					_fbSqlExpressionFactory.Constant(0)));
-		return _fbSqlExpressionFactory.AndAlso(matchingExpression, _fbSqlExpressionFactory.AndAlso(_fbSqlExpressionFactory.IsNotNull(instance), _fbSqlExpressionFactory.IsNotNull(patternExpression)));
+		return TranslateLike(_fbSqlExpressionFactory, instance, arguments[0], startsWith: true);
+	}
+
+	internal static SqlExpression TranslateLike(FbSqlExpressionFactory factory, SqlExpression instance, SqlExpression pattern, bool startsWith)
+	{
+		var escape = factory.Constant("!");
+		SqlExpression likePattern;
+		if (pattern is SqlConstantExpression constant)
+		{
+			if (constant.Value == null)
+				return factory.Constant(false);
+
+			var escaped = constant.Value.ToString().Replace("!", "!!").Replace("%", "!%").Replace("_", "!_");
+			likePattern = factory.Constant(startsWith ? escaped + "%" : "%" + escaped);
+		}
+		else
+		{
+			pattern = factory.ApplyDefaultTypeMapping(pattern);
+			// Escape the escape character first so the escapes introduced for wildcards are not doubled.
+			var escaped = Escape(Escape(Escape(pattern, "!", "!!"), "%", "!%"), "_", "!_");
+			var wildcard = factory.Constant("%");
+			likePattern = startsWith ? factory.Add(escaped, wildcard) : factory.Add(wildcard, escaped);
+		}
+
+		return factory.AndAlso(factory.Like(instance, likePattern, escape), factory.AndAlso(factory.IsNotNull(instance), factory.IsNotNull(pattern)));
+
+		SqlExpression Escape(SqlExpression value, string search, string replacement)
+			=> factory.Function("REPLACE", [value, factory.Constant(search), factory.Constant(replacement)], true, [true, false, false], typeof(string));
 	}
 }

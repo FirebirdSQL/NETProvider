@@ -73,12 +73,6 @@ public class StringTranslationsFbTest : StringTranslationsRelationalTestBase<Bas
 		return AssertTranslationFailed(() => base.Join_non_aggregate());
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task Contains_Literal_Char()
-	{
-		return base.Contains_Literal_Char();
-	}
-
 	[Fact]
 	public override Task Contains_with_StringComparison_Ordinal()
 	{
@@ -89,18 +83,6 @@ public class StringTranslationsFbTest : StringTranslationsRelationalTestBase<Bas
 	public override Task Contains_with_StringComparison_OrdinalIgnoreCase()
 	{
 		return base.Contains_with_StringComparison_OrdinalIgnoreCase();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task EndsWith_Literal_Char()
-	{
-		return base.EndsWith_Literal_Char();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task EndsWith_Parameter_Char()
-	{
-		return base.EndsWith_Parameter_Char();
 	}
 
 	[Fact]
@@ -125,48 +107,6 @@ public class StringTranslationsFbTest : StringTranslationsRelationalTestBase<Bas
 	public override Task Equals_with_OrdinalIgnoreCase()
 	{
 		return base.Equals_with_OrdinalIgnoreCase();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task IndexOf_Char()
-	{
-		return base.IndexOf_Char();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task IndexOf_with_constant_starting_position_char()
-	{
-		return base.IndexOf_with_constant_starting_position_char();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task IndexOf_with_one_parameter_arg_char()
-	{
-		return base.IndexOf_with_one_parameter_arg_char();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task IndexOf_with_parameter_starting_position_char()
-	{
-		return base.IndexOf_with_parameter_starting_position_char();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task Replace_Char()
-	{
-		return base.Replace_Char();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task StartsWith_Literal_Char()
-	{
-		return base.StartsWith_Literal_Char();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task StartsWith_Parameter_Char()
-	{
-		return base.StartsWith_Parameter_Char();
 	}
 
 	[Fact]

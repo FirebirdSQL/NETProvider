@@ -28,6 +28,14 @@ namespace FirebirdSql.EntityFrameworkCore.Firebird.Query.ExpressionTranslators.I
 
 public class FbDateAddTranslator : IMethodCallTranslator
 {
+	static readonly Dictionary<string, double> MillisecondsPerPart = new()
+	{
+		{ "DAY", TimeSpan.FromDays(1).TotalMilliseconds },
+		{ "HOUR", TimeSpan.FromHours(1).TotalMilliseconds },
+		{ "MINUTE", TimeSpan.FromMinutes(1).TotalMilliseconds },
+		{ "SECOND", TimeSpan.FromSeconds(1).TotalMilliseconds },
+	};
+
 	static readonly Dictionary<MethodInfo, string> MethodInfoDatePartMapping = new Dictionary<MethodInfo, string>
 		{
 			{  typeof(DateTime).GetRuntimeMethod(nameof(DateTime.AddYears), new[] { typeof(int) }), "YEAR" },
@@ -55,14 +63,22 @@ public class FbDateAddTranslator : IMethodCallTranslator
 
 	public SqlExpression Translate(SqlExpression instance, MethodInfo method, IReadOnlyList<SqlExpression> arguments, IDiagnosticsLogger<DbLoggerCategory.Query> logger)
 	{
-		if (!MethodInfoDatePartMapping.TryGetValue(method, out var part))
+		if (instance == null || !MethodInfoDatePartMapping.TryGetValue(method, out var part))
 			return null;
 
+		var amount = _fbSqlExpressionFactory.ApplyDefaultTypeMapping(arguments[0]);
+		// Firebird rounds DATEADD amounts to whole units except for MILLISECOND.
+		if (amount.Type == typeof(double) && MillisecondsPerPart.TryGetValue(part, out var scale))
+		{
+			amount = _fbSqlExpressionFactory.Multiply(amount, _fbSqlExpressionFactory.Constant(scale));
+			part = "MILLISECOND";
+		}
 		return _fbSqlExpressionFactory.ApplyDefaultTypeMapping(_fbSqlExpressionFactory.Function(
 			"DATEADD",
-			new[] { _fbSqlExpressionFactory.Fragment(part), _fbSqlExpressionFactory.ApplyDefaultTypeMapping(arguments[0]), instance },
+			new[] { _fbSqlExpressionFactory.Fragment(part), amount, instance },
 			true,
 			new[] { false, true, true },
-			instance.Type));
+			instance.Type,
+			instance.TypeMapping));
 	}
 }

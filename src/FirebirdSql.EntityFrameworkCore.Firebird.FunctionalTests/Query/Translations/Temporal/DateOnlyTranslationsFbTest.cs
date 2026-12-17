@@ -15,8 +15,6 @@
 
 //$Authors = Niek Schoemaker (@niekschoemaker)
 
-using System.Threading.Tasks;
-using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.Helpers;
 using Microsoft.EntityFrameworkCore.Query.Translations.Temporal;
 using Microsoft.EntityFrameworkCore.TestUtilities;
 using Xunit;
@@ -30,47 +28,5 @@ public class DateOnlyTranslationsFbTest : DateOnlyTranslationsTestBase<BasicType
 	{
 		Fixture.TestSqlLoggerFactory.Clear();
 		Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task DayNumber()
-	{
-		return base.DayNumber();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task DayNumber_subtraction()
-	{
-		return base.DayNumber_subtraction();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task ToDateTime_constant_DateTime_with_property_TimeOnly()
-	{
-		return base.ToDateTime_constant_DateTime_with_property_TimeOnly();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task ToDateTime_property_with_constant_TimeOnly()
-	{
-		return base.ToDateTime_property_with_constant_TimeOnly();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task ToDateTime_property_with_property_TimeOnly()
-	{
-		return base.ToDateTime_property_with_property_TimeOnly();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task ToDateTime_with_complex_DateTime()
-	{
-		return base.ToDateTime_with_complex_DateTime();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task ToDateTime_with_complex_TimeOnly()
-	{
-		return base.ToDateTime_with_complex_TimeOnly();
 	}
 }

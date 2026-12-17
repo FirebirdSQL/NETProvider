@@ -28,6 +28,7 @@ namespace FirebirdSql.EntityFrameworkCore.Firebird.Query.ExpressionTranslators.I
 class FbStringEndsWithTranslator : IMethodCallTranslator
 {
 	static readonly MethodInfo MethodInfo = typeof(string).GetRuntimeMethod(nameof(string.EndsWith), new[] { typeof(string) });
+	static readonly MethodInfo EndsWithCharMethod = typeof(string).GetRuntimeMethod(nameof(string.EndsWith), new[] { typeof(char) });
 
 	readonly FbSqlExpressionFactory _fbSqlExpressionFactory;
 
@@ -38,32 +39,9 @@ class FbStringEndsWithTranslator : IMethodCallTranslator
 
 	public SqlExpression Translate(SqlExpression instance, MethodInfo method, IReadOnlyList<SqlExpression> arguments, IDiagnosticsLogger<DbLoggerCategory.Query> logger)
 	{
-		if (!method.Equals(MethodInfo))
+		if (method != MethodInfo && method != EndsWithCharMethod)
 			return null;
 
-		var patternExpression = _fbSqlExpressionFactory.ApplyDefaultTypeMapping(arguments[0]);
-		var endsWithExpression = _fbSqlExpressionFactory.Equal(
-			_fbSqlExpressionFactory.ApplyDefaultTypeMapping(_fbSqlExpressionFactory.Function(
-					"RIGHT",
-					new[] {
-							instance,
-							_fbSqlExpressionFactory.Function(
-								"CHAR_LENGTH",
-								new[] { patternExpression },
-								true,
-								new[] { true },
-								typeof(int)) },
-					true,
-					new[] { true, true },
-					instance.Type)),
-			patternExpression);
-		var matchingExpression = patternExpression is SqlConstantExpression sqlConstantExpression
-			? (SqlExpression)((string)sqlConstantExpression.Value == string.Empty ? (SqlExpression)_fbSqlExpressionFactory.Constant(true) : endsWithExpression)
-			: (SqlExpression)_fbSqlExpressionFactory.OrElse(
-				endsWithExpression,
-				_fbSqlExpressionFactory.Equal(
-					_fbSqlExpressionFactory.Function("CHAR_LENGTH", new[] { patternExpression }, true, new[] { true }, typeof(int)),
-					_fbSqlExpressionFactory.Constant(0)));
-		return _fbSqlExpressionFactory.AndAlso(matchingExpression, _fbSqlExpressionFactory.AndAlso(_fbSqlExpressionFactory.IsNotNull(instance), _fbSqlExpressionFactory.IsNotNull(patternExpression)));
+		return FbStringStartsWithTranslator.TranslateLike(_fbSqlExpressionFactory, instance, arguments[0], startsWith: false);
 	}
 }

@@ -15,8 +15,6 @@
 
 //$Authors = Niek Schoemaker (@niekschoemaker)
 
-using System.Threading.Tasks;
-using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.Helpers;
 using Microsoft.EntityFrameworkCore.Query.Translations;
 using Xunit;
 
@@ -29,23 +27,5 @@ public class ByteArrayTranslationsFbTest : ByteArrayTranslationsTestBase<BasicTy
 	{
 		Fixture.TestSqlLoggerFactory.Clear();
 		Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task First()
-	{
-		return base.First();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task Index()
-	{
-		return base.Index();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task Any()
-	{
-		return base.Any();
 	}
 }

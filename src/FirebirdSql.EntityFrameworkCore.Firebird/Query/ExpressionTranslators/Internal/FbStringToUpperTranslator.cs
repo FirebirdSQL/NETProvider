@@ -36,9 +36,9 @@ public class FbStringToUpperTranslator : IMethodCallTranslator
 
 	public SqlExpression Translate(SqlExpression instance, MethodInfo method, IReadOnlyList<SqlExpression> arguments, IDiagnosticsLogger<DbLoggerCategory.Query> logger)
 	{
-		if (method.DeclaringType == typeof(string) && method.Name == nameof(string.ToUpper))
+		if (method.DeclaringType == typeof(string) && method.Name == nameof(string.ToUpper) && arguments.Count == 0)
 		{
-			return _fbSqlExpressionFactory.Function("UPPER", new[] { instance }, true, new[] { true }, typeof(string));
+			return _fbSqlExpressionFactory.Function("UPPER", [instance], true, [true], typeof(string), instance.TypeMapping);
 		}
 		return null;
 	}

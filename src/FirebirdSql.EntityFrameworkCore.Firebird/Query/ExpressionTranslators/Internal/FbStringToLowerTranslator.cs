@@ -36,9 +36,9 @@ public class FbStringToLowerTranslator : IMethodCallTranslator
 
 	public SqlExpression Translate(SqlExpression instance, MethodInfo method, IReadOnlyList<SqlExpression> arguments, IDiagnosticsLogger<DbLoggerCategory.Query> logger)
 	{
-		if (method.DeclaringType == typeof(string) && method.Name == nameof(string.ToLower))
+		if (method.DeclaringType == typeof(string) && method.Name == nameof(string.ToLower) && arguments.Count == 0)
 		{
-			return _fbSqlExpressionFactory.Function("LOWER", new[] { instance }, true, new[] { true }, typeof(string));
+			return _fbSqlExpressionFactory.Function("LOWER", [instance], true, [true], typeof(string), instance.TypeMapping);
 		}
 		return null;
 	}

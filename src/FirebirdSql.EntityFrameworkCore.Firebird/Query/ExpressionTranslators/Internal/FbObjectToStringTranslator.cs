@@ -74,7 +74,8 @@ public class FbObjectToStringTranslator : IMethodCallTranslator
 		}
 		else if (instance.Type == typeof(Guid))
 		{
-			return _fbSqlExpressionFactory.Function("UUID_TO_CHAR", new[] { instance }, true, new[] { true }, typeof(string));
+			var formatted = _fbSqlExpressionFactory.Function("UUID_TO_CHAR", [instance], true, [true], typeof(string));
+			return _fbSqlExpressionFactory.Function("LOWER", [formatted], true, [true], typeof(string));
 		}
 		else if (instance.Type == typeof(bool))
 		{
