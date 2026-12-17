@@ -74,10 +74,7 @@ jobs:
         shell: pwsh
 
       - name: Tests
-        run: >-
-          dotnet test --project 'src\${{ matrix.TEST_SUITE.project }}\${{ matrix.TEST_SUITE.project }}.csproj'
-          --no-build -c ${{ env.CONFIGURATION }} --output Detailed
-          --filter "${{ matrix.TEST_SUITE.filter }}" --report-github --report-github-summary-include-passed false
+        run: dotnet test --project 'src\${{ matrix.TEST_SUITE.project }}\${{ matrix.TEST_SUITE.project }}.csproj' --no-build -c ${{ env.CONFIGURATION }} --output Detailed --filter "${{ matrix.TEST_SUITE.filter }}" --report-github --report-github-summary-include-passed false
         shell: pwsh
 
       - name: Publish Artifacts
