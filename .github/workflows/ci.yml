@@ -44,9 +44,6 @@ jobs:
             project: EntityFramework.Firebird.Tests
             args: '--output Detailed'
     timeout-minutes: 120
-    defaults:
-      run:
-        shell: pwsh
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -58,6 +55,7 @@ jobs:
 
       - name: Build
         run: .\build.ps1 -Configuration ${{ env.CONFIGURATION }}
+        shell: pwsh
 
       - name: Firebird
         run: |
@@ -69,9 +67,11 @@ jobs:
           Add-Content $env:GITHUB_ENV "NETPROVIDER_TESTS_FBCLIENT_PATH=$(Join-Path $firebirdDir 'fbclient.dll')"
           $process = Start-Process -FilePath (Join-Path $firebirdDir 'firebird.exe') -ArgumentList '-a' -WorkingDirectory $firebirdDir -PassThru
           echo "Version: $($process.MainModule.FileVersionInfo.FileVersion)"
+        shell: pwsh
 
       - name: Tests
         run: dotnet test --project 'src\${{ matrix.TEST_SUITE.project }}\${{ matrix.TEST_SUITE.project }}.csproj' --no-build -c ${{ env.CONFIGURATION }} ${{ matrix.TEST_SUITE.args }}
+        shell: pwsh
 
       - name: Publish Artifacts
         uses: actions/upload-artifact@v7
