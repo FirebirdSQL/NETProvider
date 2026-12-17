@@ -5,8 +5,6 @@ $ErrorActionPreference = 'Stop'
 
 $baseDir = Split-Path -Parent $PSCommandPath
 
-. "$baseDir\include.ps1"
-
 $outDir = "$baseDir\out"
 $versionProvider = ''
 $versionEFCore = ''
