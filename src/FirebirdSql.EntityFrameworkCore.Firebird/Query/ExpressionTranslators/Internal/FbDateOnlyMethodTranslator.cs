@@ -17,6 +17,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Reflection;
 using FirebirdSql.EntityFrameworkCore.Firebird.Query.Internal;
 using Microsoft.EntityFrameworkCore;
@@ -46,9 +47,12 @@ public class FbDateOnlyMethodTranslator : IMethodCallTranslator
 		}
 		if (instance != null && method == ToDateTimeMethod)
 		{
-			return _sqlExpressionFactory.Add(
-				_sqlExpressionFactory.Convert(instance, typeof(DateOnly)),
-				_sqlExpressionFactory.Convert(arguments[0], typeof(TimeOnly)));
+			return new SqlBinaryExpression(
+				ExpressionType.Add,
+				_sqlExpressionFactory.ApplyDefaultTypeMapping(_sqlExpressionFactory.Convert(instance, typeof(DateOnly))),
+				_sqlExpressionFactory.ApplyDefaultTypeMapping(_sqlExpressionFactory.Convert(arguments[0], typeof(TimeOnly))),
+				typeof(DateTime),
+				_sqlExpressionFactory.FindMapping(typeof(DateTime)));
 		}
 
 		return null;
