@@ -12,7 +12,7 @@ concurrency:
 
 env:
   CONFIGURATION: Release
-  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+  DOTNET_NOLOGO: 1
 
 jobs:
   ci:
