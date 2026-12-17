@@ -35,7 +35,7 @@ jobs:
       - name: Publish Artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: 'ci_${{ env.CONFIGURATION }}'
+          name: 'out'
           path: '.\\out\\'
 
   tests:
