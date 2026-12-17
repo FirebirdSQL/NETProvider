@@ -39,7 +39,7 @@ jobs:
           path: '.\\out\\'
 
   tests:
-    name: Tests - ${{ matrix.FIREBIRD_SELECTION }} - ${{ matrix.TEST_SUITE.name }}
+    name: Tests - ${{ matrix.FIREBIRD_SELECTION }} + ${{ matrix.TEST_SUITE.name }}
     runs-on: windows-2025
     strategy:
       fail-fast: false
