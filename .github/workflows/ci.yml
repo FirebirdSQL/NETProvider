@@ -12,35 +12,35 @@ env:
 
 jobs:
   ci:
-    name: ci (${{ matrix.FIREBIRD_SELECTION }}, ${{ matrix.TEST_SUITE.name }})
+    name: ${{ matrix.FIREBIRD_SELECTION }}, ${{ matrix.TEST_SUITE.name }}
     runs-on: windows-2025
     strategy:
       fail-fast: false
       matrix:
         FIREBIRD_SELECTION: [FB30, FB40, FB50]
         TEST_SUITE:
-          - name: Tests-FirebirdClient-Default-Compression-CryptRequired
+          - name: FirebirdClient-Default-Compression-CryptRequired
             project: FirebirdSql.Data.FirebirdClient.Tests
             filter: 'FullyQualifiedName~\(Default\,True\,Required\)|Category=NoServer'
-          - name: Tests-FirebirdClient-Default-NoCompression-CryptRequired
+          - name: FirebirdClient-Default-NoCompression-CryptRequired
             project: FirebirdSql.Data.FirebirdClient.Tests
             filter: 'FullyQualifiedName~\(Default\,False\,Required\)|Category=NoServer'
-          - name: Tests-FirebirdClient-Default-Compression-CryptDisabled
+          - name: FirebirdClient-Default-Compression-CryptDisabled
             project: FirebirdSql.Data.FirebirdClient.Tests
             filter: 'FullyQualifiedName~\(Default\,True\,Disabled\)|Category=NoServer'
-          - name: Tests-FirebirdClient-Default-NoCompression-CryptDisabled
+          - name: FirebirdClient-Default-NoCompression-CryptDisabled
             project: FirebirdSql.Data.FirebirdClient.Tests
             filter: 'FullyQualifiedName~\(Default\,False\,Disabled\)|Category=NoServer'
-          - name: Tests-FirebirdClient-Embedded
+          - name: FirebirdClient-Embedded
             project: FirebirdSql.Data.FirebirdClient.Tests
             filter: 'FullyQualifiedName~\(Embedded\,False\,Disabled\)|Category=NoServer'
-          - name: Tests-EFCore
+          - name: EFCore
             project: FirebirdSql.EntityFrameworkCore.Firebird.Tests
             filter: 'FullyQualifiedName~.'
-          - name: Tests-EFCore-Functional
+          - name: EFCore-Functional
             project: FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests
             filter: 'FullyQualifiedName~.'
-          - name: Tests-EF6
+          - name: EF6
             project: EntityFramework.Firebird.Tests
             filter: 'FullyQualifiedName~.'
     timeout-minutes: 120
