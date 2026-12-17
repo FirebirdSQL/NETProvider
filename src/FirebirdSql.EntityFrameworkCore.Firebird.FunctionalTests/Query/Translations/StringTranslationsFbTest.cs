@@ -13,7 +13,7 @@
  *    All Rights Reserved.
  */
 
-//$Authors = Niek Schoemaker (@niekschoemaker)
+//$Authors = Niek Schoemaker (@niekschoemaker), Jiri Cincura (jiri@cincura.net)
 
 using System.Threading.Tasks;
 using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.Helpers;
@@ -79,13 +79,13 @@ public class StringTranslationsFbTest : StringTranslationsRelationalTestBase<Bas
 		return base.Contains_Literal_Char();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
+	[Fact]
 	public override Task Contains_with_StringComparison_Ordinal()
 	{
 		return base.Contains_with_StringComparison_Ordinal();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
+	[Fact]
 	public override Task Contains_with_StringComparison_OrdinalIgnoreCase()
 	{
 		return base.Contains_with_StringComparison_OrdinalIgnoreCase();
@@ -103,25 +103,25 @@ public class StringTranslationsFbTest : StringTranslationsRelationalTestBase<Bas
 		return base.EndsWith_Parameter_Char();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
+	[Fact]
 	public override Task EndsWith_with_StringComparison_Ordinal()
 	{
 		return base.EndsWith_with_StringComparison_Ordinal();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
+	[Fact]
 	public override Task EndsWith_with_StringComparison_OrdinalIgnoreCase()
 	{
 		return base.EndsWith_with_StringComparison_OrdinalIgnoreCase();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
+	[Fact]
 	public override Task Equals_with_Ordinal()
 	{
 		return base.Equals_with_Ordinal();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
+	[Fact]
 	public override Task Equals_with_OrdinalIgnoreCase()
 	{
 		return base.Equals_with_OrdinalIgnoreCase();
@@ -169,25 +169,25 @@ public class StringTranslationsFbTest : StringTranslationsRelationalTestBase<Bas
 		return base.StartsWith_Parameter_Char();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
+	[Fact]
 	public override Task StartsWith_with_StringComparison_Ordinal()
 	{
 		return base.StartsWith_with_StringComparison_Ordinal();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
+	[Fact]
 	public override Task StartsWith_with_StringComparison_OrdinalIgnoreCase()
 	{
 		return base.StartsWith_with_StringComparison_OrdinalIgnoreCase();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
+	[Fact]
 	public override Task Static_Equals_with_Ordinal()
 	{
 		return base.Static_Equals_with_Ordinal();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
+	[Fact]
 	public override Task Static_Equals_with_OrdinalIgnoreCase()
 	{
 		return base.Static_Equals_with_OrdinalIgnoreCase();

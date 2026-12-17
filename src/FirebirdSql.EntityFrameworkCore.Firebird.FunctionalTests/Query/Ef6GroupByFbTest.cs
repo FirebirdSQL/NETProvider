@@ -31,14 +31,14 @@ public class Ef6GroupByFbTest : Ef6GroupByTestBase<Ef6GroupByFbTest.Ef6GroupByFb
 		: base(fixture)
 	{ }
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Group_Join_from_LINQ_101(bool async)
 	{
 		return base.Group_Join_from_LINQ_101(async);
 	}
 
-	[Theory(Skip = "Different math on Firebird.")]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Average_Grouped_from_LINQ_101(bool async)
 	{

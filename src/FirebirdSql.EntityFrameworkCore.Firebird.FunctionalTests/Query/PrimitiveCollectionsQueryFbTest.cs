@@ -496,13 +496,13 @@ public class PrimitiveCollectionsQueryFbTest : PrimitiveCollectionsQueryRelation
 		return base.Values_of_enum_casted_to_underlying_value();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Fact]
 	public override Task Multidimensional_array_is_not_supported()
 	{
 		return base.Multidimensional_array_is_not_supported();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Fact]
 	public override Task Column_with_custom_converter()
 	{
 		return base.Column_with_custom_converter();
@@ -544,7 +544,7 @@ public class PrimitiveCollectionsQueryFbTest : PrimitiveCollectionsQueryRelation
 		return base.Parameter_collection_Count_with_column_predicate_with_default_mode_EF_Constant(mode);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedByProvider)]
+	[Theory]
 #pragma warning disable xUnit1016
 	[MemberData(nameof(ParameterTranslationModeValues))]
 #pragma warning restore xUnit1016

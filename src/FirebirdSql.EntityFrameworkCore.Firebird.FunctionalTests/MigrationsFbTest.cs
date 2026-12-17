@@ -37,7 +37,7 @@ public class MigrationsFbTest : MigrationsTestBase<MigrationsFbTest.MigrationsFb
 
 	protected override string NonDefaultCollation => "WIN1250";
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Create_table() => base.Create_table();
 
 	[Fact(Skip = SkipReasons.NotSupportedOnFirebird)]
@@ -46,7 +46,7 @@ public class MigrationsFbTest : MigrationsTestBase<MigrationsFbTest.MigrationsFb
 	[Fact(Skip = SkipReason)]
 	public override Task Create_table_all_settings() => base.Create_table_all_settings();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Create_table_no_key() => base.Create_table_no_key();
 
 	[Fact(Skip = SkipReason)]
@@ -70,10 +70,10 @@ public class MigrationsFbTest : MigrationsTestBase<MigrationsFbTest.MigrationsFb
 	[Fact(Skip = SkipReason)]
 	public override Task Alter_table_change_comment() => base.Alter_table_change_comment();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Alter_table_remove_comment() => base.Alter_table_remove_comment();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Drop_table() => base.Drop_table();
 
 	[Fact(Skip = SkipReason)]
@@ -97,10 +97,10 @@ public class MigrationsFbTest : MigrationsTestBase<MigrationsFbTest.MigrationsFb
 	[Fact(Skip = SkipReason)]
 	public override Task Add_column_with_defaultValueSql() => base.Add_column_with_defaultValueSql();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_column_with_defaultValueSql_unspecified() => base.Add_column_with_defaultValueSql_unspecified();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_column_with_defaultValue_unspecified() => base.Add_column_with_defaultValue_unspecified();
 
 	[Theory(Skip = SkipReason)]
@@ -109,22 +109,22 @@ public class MigrationsFbTest : MigrationsTestBase<MigrationsFbTest.MigrationsFb
 	[InlineData(null)]
 	public override Task Add_column_with_computedSql(bool? stored) => base.Add_column_with_computedSql(stored);
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_column_with_computedSql_unspecified() => base.Add_column_with_computedSql_unspecified();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_column_with_required() => base.Add_column_with_required();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_column_with_ansi() => base.Add_column_with_ansi();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_column_with_max_length() => base.Add_column_with_max_length();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_column_with_max_length_on_derived() => base.Add_column_with_max_length_on_derived();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_column_with_fixed_length() => base.Add_column_with_fixed_length();
 
 	[Fact(Skip = SkipReason)]
@@ -138,13 +138,13 @@ public class MigrationsFbTest : MigrationsTestBase<MigrationsFbTest.MigrationsFb
 	[InlineData(false)]
 	public override Task Add_column_computed_with_collation(bool stored) => base.Add_column_computed_with_collation(stored);
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_column_shared() => base.Add_column_shared();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_column_with_check_constraint() => base.Add_column_with_check_constraint();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Alter_column_change_type() => base.Alter_column_change_type();
 
 	[Fact(Skip = SkipReason)]
@@ -183,13 +183,13 @@ public class MigrationsFbTest : MigrationsTestBase<MigrationsFbTest.MigrationsFb
 	[Fact(Skip = SkipReason)]
 	public override Task Alter_column_reset_collation() => base.Alter_column_reset_collation();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Drop_column() => base.Drop_column();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Drop_column_primary_key() => base.Drop_column_primary_key();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Rename_column() => base.Rename_column();
 
 	[Fact(Skip = SkipReason)]
@@ -213,16 +213,16 @@ public class MigrationsFbTest : MigrationsTestBase<MigrationsFbTest.MigrationsFb
 	[Fact(Skip = SkipReason)]
 	public override Task Add_primary_key_with_name() => base.Add_primary_key_with_name();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_primary_key_composite_with_name() => base.Add_primary_key_composite_with_name();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_foreign_key() => base.Add_foreign_key();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_foreign_key_with_name() => base.Add_foreign_key_with_name();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Drop_foreign_key() => base.Drop_foreign_key();
 
 	[Fact(Skip = SkipReason)]
@@ -231,16 +231,16 @@ public class MigrationsFbTest : MigrationsTestBase<MigrationsFbTest.MigrationsFb
 	[Fact(Skip = SkipReason)]
 	public override Task Add_unique_constraint_composite_with_name() => base.Add_unique_constraint_composite_with_name();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Drop_unique_constraint() => base.Drop_unique_constraint();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_check_constraint_with_name() => base.Add_check_constraint_with_name();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Alter_check_constraint() => base.Alter_check_constraint();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Drop_check_constraint() => base.Drop_check_constraint();
 
 	[Fact(Skip = SkipReason)]
@@ -255,7 +255,7 @@ public class MigrationsFbTest : MigrationsTestBase<MigrationsFbTest.MigrationsFb
 	[Fact(Skip = SkipReason)]
 	public override Task Alter_sequence_increment_by() => base.Alter_sequence_increment_by();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Drop_sequence() => base.Drop_sequence();
 
 	[Fact(Skip = SkipReason)]
@@ -264,7 +264,7 @@ public class MigrationsFbTest : MigrationsTestBase<MigrationsFbTest.MigrationsFb
 	[Fact(Skip = SkipReason)]
 	public override Task Move_sequence() => base.Move_sequence();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task InsertDataOperation() => base.InsertDataOperation();
 
 	[Fact(Skip = SkipReason)]
@@ -288,10 +288,10 @@ public class MigrationsFbTest : MigrationsTestBase<MigrationsFbTest.MigrationsFb
 	[Fact(Skip = SkipReason)]
 	public override Task Create_table_with_optional_complex_type_with_required_properties() => base.Create_table_with_optional_complex_type_with_required_properties();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Multiop_create_table_and_drop_it_in_one_migration() => base.Multiop_create_table_and_drop_it_in_one_migration();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Multiop_drop_table_and_create_the_same_table_in_one_migration() => base.Multiop_drop_table_and_create_the_same_table_in_one_migration();
 
 	[Fact(Skip = SkipReason)]
@@ -303,13 +303,13 @@ public class MigrationsFbTest : MigrationsTestBase<MigrationsFbTest.MigrationsFb
 	[Fact(Skip = SkipReason)]
 	public override Task UpdateDataOperation_multiple_columns() => base.UpdateDataOperation_multiple_columns();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Alter_column_make_non_computed() => base.Alter_column_make_non_computed();
 
 	[Fact(Skip = SkipReason)]
 	public override Task Alter_computed_column_add_comment() => base.Alter_computed_column_add_comment();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Drop_column_computed_and_non_computed_with_dependency() => base.Drop_column_computed_and_non_computed_with_dependency();
 
 	[Fact(Skip = SkipReason)]
@@ -354,28 +354,28 @@ public class MigrationsFbTest : MigrationsTestBase<MigrationsFbTest.MigrationsFb
 	[Fact(Skip = SkipReason)]
 	public override Task Alter_sequence_restart_with() => base.Alter_sequence_restart_with();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_column_with_unbounded_max_length() => base.Add_column_with_unbounded_max_length();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_optional_primitive_collection_to_existing_table() => base.Add_optional_primitive_collection_to_existing_table();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_required_primitve_collection_to_existing_table() => base.Add_required_primitve_collection_to_existing_table();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_required_primitve_collection_with_custom_converter_and_custom_default_value_to_existing_table() => base.Add_required_primitve_collection_with_custom_converter_and_custom_default_value_to_existing_table();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_required_primitve_collection_with_custom_default_value_to_existing_table() => base.Add_required_primitve_collection_with_custom_default_value_to_existing_table();
 
 	[Fact(Skip = SkipReason)]
 	public override Task Create_table_with_complex_type_with_required_properties_on_derived_entity_in_TPH() => base.Create_table_with_complex_type_with_required_properties_on_derived_entity_in_TPH();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Create_table_with_optional_primitive_collection() => base.Create_table_with_optional_primitive_collection();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Create_table_with_required_primitive_collection() => base.Create_table_with_required_primitive_collection();
 
 	[Fact(Skip = SkipReason)]
@@ -387,19 +387,19 @@ public class MigrationsFbTest : MigrationsTestBase<MigrationsFbTest.MigrationsFb
 	[Fact(Skip = SkipReason)]
 	public override Task Add_json_columns_to_existing_table() => base.Add_json_columns_to_existing_table();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_required_primitive_collection_to_existing_table() => base.Add_required_primitive_collection_to_existing_table();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_required_primitive_collection_with_custom_converter_and_custom_default_value_to_existing_table() => base.Add_required_primitive_collection_with_custom_converter_and_custom_default_value_to_existing_table();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_required_primitive_collection_with_custom_converter_to_existing_table() => base.Add_required_primitive_collection_with_custom_converter_to_existing_table();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_required_primitive_collection_with_custom_default_value_to_existing_table() => base.Add_required_primitive_collection_with_custom_default_value_to_existing_table();
 
-	[Fact(Skip = SkipReason)]
+	[Fact]
 	public override Task Add_required_primitve_collection_with_custom_converter_to_existing_table() => base.Add_required_primitve_collection_with_custom_converter_to_existing_table();
 
 	[Fact(Skip = SkipReason)]

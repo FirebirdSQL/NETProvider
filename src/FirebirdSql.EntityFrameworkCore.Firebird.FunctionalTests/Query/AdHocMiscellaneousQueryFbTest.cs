@@ -53,28 +53,28 @@ public class AdHocMiscellaneousQueryFbTest(NonSharedFixture fixture) : AdHocMisc
 		return base.Multiple_different_entity_type_from_different_namespaces(async);
 	}
 
-	[Theory(Skip = SkipReasons.HasDataInTheSameTransactionAsDDL)]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Comparing_byte_column_to_enum_in_vb_creating_double_cast(bool async)
 	{
 		return base.Comparing_byte_column_to_enum_in_vb_creating_double_cast(async);
 	}
 
-	[Theory(Skip = SkipReasons.HasDataInTheSameTransactionAsDDL)]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Comparing_enum_casted_to_byte_with_int_constant(bool async)
 	{
 		return base.Comparing_enum_casted_to_byte_with_int_constant(async);
 	}
 
-	[Theory(Skip = SkipReasons.HasDataInTheSameTransactionAsDDL)]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Comparing_enum_casted_to_byte_with_int_parameter(bool async)
 	{
 		return base.Comparing_enum_casted_to_byte_with_int_parameter(async);
 	}
 
-	[Theory(Skip = SkipReasons.HasDataInTheSameTransactionAsDDL)]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Null_check_removal_in_ternary_maintain_appropriate_cast(bool async)
 	{
@@ -101,13 +101,11 @@ public class AdHocMiscellaneousQueryFbTest(NonSharedFixture fixture) : AdHocMisc
 	}
 
 	// Firebird supports LATERAL, hence the query is translated (base test expects it to throw).
+	[Fact(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	public override async Task Correlated_SelectMany_DefaultIfEmpty_whole_object()
 	{
 		var contextFactory = await InitializeNonSharedTest<Context30915>(seed: Seed30915);
 		// LATERAL is Firebird 4+
-		var fbTestStore = (FbTestStore)NonSharedTestStore;
-		if (fbTestStore.ServerLessThan4())
-			return;
 		using var context = contextFactory.CreateDbContext();
 
 		var query = from s in context.Statuses

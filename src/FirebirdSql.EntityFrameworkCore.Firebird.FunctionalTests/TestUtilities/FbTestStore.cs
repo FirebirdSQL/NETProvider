@@ -27,6 +27,15 @@ namespace FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.TestUtilities
 
 public class FbTestStore : RelationalTestStore
 {
+	static readonly Lazy<Version> _serverVersionForTestConditions = new(() =>
+	{
+		var serverProperties = new FbServerProperties(CreateConnectionStringBuilder().ToString());
+		return FbServerProperties.ParseServerVersion(serverProperties.GetServerVersion());
+	});
+
+	public static bool IsFirebird4OrLater => _serverVersionForTestConditions.Value >= new Version(4, 0, 0, 0);
+	public static bool IsFirebird5OrLater => _serverVersionForTestConditions.Value >= new Version(5, 0, 0, 0);
+
 	public static FbTestStore Create(string name)
 		=> new FbTestStore(name, shared: false);
 
@@ -47,13 +56,7 @@ public class FbTestStore : RelationalTestStore
 
 	protected override async Task InitializeAsync(Func<DbContext> createContext, Func<DbContext, Task> seed, Func<DbContext, Task> clean)
 	{
-		if (Connection.State != ConnectionState.Closed)
-		{
-			// Connections are maintained between tests, they have to be closed to create a new database
-			await Connection.CloseAsync();
-		}
-		// create database explicitly to specify Page Size and Forced Writes
-		await FbConnection.CreateDatabaseAsync(ConnectionString, pageSize: 16384, forcedWrites: false, overwrite: true);
+		await RecreateDatabaseAsync();
 		await using (var context = createContext())
 		{
 			try
@@ -72,6 +75,15 @@ public class FbTestStore : RelationalTestStore
 			{
 				await seed(context);
 			}
+		}
+	}
+
+	public override async Task CleanAsync(DbContext context, bool createTables = true)
+	{
+		await RecreateDatabaseAsync();
+		if (createTables)
+		{
+			await context.Database.EnsureCreatedAsync();
 		}
 	}
 
@@ -115,17 +127,31 @@ public class FbTestStore : RelationalTestStore
 		=> builder.UseFirebird(Connection,
 			x => x.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery));
 
+	async Task RecreateDatabaseAsync()
+	{
+		if (Connection.State != ConnectionState.Closed)
+		{
+			// Connections are maintained between tests, they have to be closed to create a new database
+			await Connection.CloseAsync();
+		}
+		// create database explicitly to specify Page Size and Forced Writes
+		await FbConnection.CreateDatabaseAsync(ConnectionString, pageSize: 16384, forcedWrites: false, overwrite: true);
+	}
+
 	static FbConnection CreateConnection(string name, bool shared)
 	{
-		var csb = new FbConnectionStringBuilder
+		var csb = CreateConnectionStringBuilder();
+		csb.Database = $"EFCore_{name}.fdb";
+		return new FbConnection(csb.ToString());
+	}
+
+	static FbConnectionStringBuilder CreateConnectionStringBuilder()
+		=> new()
 		{
-			Database = $"EFCore_{name}.fdb",
 			DataSource = "localhost",
 			UserID = "sysdba",
 			Password = "masterkey",
 			Pooling = false,
 			Charset = "utf8"
 		};
-		return new FbConnection(csb.ToString());
-	}
 }

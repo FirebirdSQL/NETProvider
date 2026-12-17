@@ -27,4 +27,6 @@ public static class SkipReasons
 	public const string DoesNotHaveTheData = "Does not have the data.";
 	public const string LongExecution = "Long execution.";
 	public const string NotSupportedByProvider = "Not supported by provider.";
+	public const string RequiresFirebird4 = "Requires Firebird 4 or later.";
+	public const string RequiresFirebird5 = "Requires Firebird 5 or later.";
 }

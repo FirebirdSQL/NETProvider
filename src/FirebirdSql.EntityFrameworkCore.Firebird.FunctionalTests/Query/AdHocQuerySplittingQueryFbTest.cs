@@ -69,7 +69,7 @@ public class AdHocQuerySplittingQueryFbTest(NonSharedFixture fixture) : AdHocQue
 		return base.Can_query_with_nav_collection_in_projection_with_split_query_in_parallel_sync();
 	}
 
-	[Theory(Skip = "Not supported because of current test initialization setup.")]
+	[Theory]
 	[InlineData(true)]
 	[InlineData(false)]
 	public override Task Split_include_collection_throws_for_orphan_child_rows_after_concurrent_insert(bool async)
@@ -77,7 +77,7 @@ public class AdHocQuerySplittingQueryFbTest(NonSharedFixture fixture) : AdHocQue
 		return base.Split_include_collection_throws_for_orphan_child_rows_after_concurrent_insert(async);
 	}
 
-	[Theory(Skip = "Not supported because of current test initialization setup.")]
+	[Theory]
 	[InlineData(true)]
 	[InlineData(false)]
 	public override Task Split_include_collection_not_dropped_when_other_parent_made_childless_concurrently(bool async)

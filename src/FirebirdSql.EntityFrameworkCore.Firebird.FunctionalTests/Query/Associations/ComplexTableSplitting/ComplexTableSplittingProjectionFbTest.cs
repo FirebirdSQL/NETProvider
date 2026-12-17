@@ -13,7 +13,7 @@
  *    All Rights Reserved.
  */
 
-//$Authors = Niek Schoemaker (@niekschoemaker)
+//$Authors = Niek Schoemaker (@niekschoemaker), Jiri Cincura (jiri@cincura.net)
 
 using System.Threading.Tasks;
 using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.Helpers;
@@ -32,29 +32,24 @@ public class ComplexTableSplittingProjectionFbTest : ComplexTableSplittingProjec
 		Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
 	}
 
-	// Users OUTER join
-	[Theory(Skip = SkipReasons.NotSupportedByProvider)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(TrackingData))]
 	public override Task Select_subquery_optional_related_FirstOrDefault(QueryTrackingBehavior queryTrackingBehavior)
 	{
 		return base.Select_subquery_optional_related_FirstOrDefault(queryTrackingBehavior);
 	}
 
-	// Users OUTER join
-	[Theory(Skip = SkipReasons.NotSupportedByProvider)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(TrackingData))]
 	public override Task Select_subquery_required_related_FirstOrDefault(QueryTrackingBehavior queryTrackingBehavior)
 	{
 		return base.Select_subquery_required_related_FirstOrDefault(queryTrackingBehavior);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(TrackingData))]
 	public override Task Select_subquery_FirstOrDefault_complex_collection(QueryTrackingBehavior queryTrackingBehavior)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Select_subquery_FirstOrDefault_complex_collection(queryTrackingBehavior);
 	}
 }

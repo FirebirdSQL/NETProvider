@@ -16,6 +16,7 @@
 //$Authors = Jiri Cincura (jiri@cincura.net)
 
 using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.Helpers;
+using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.TestUtilities;
 using System.Threading.Tasks;
 using System;
 using Microsoft.EntityFrameworkCore.Query;
@@ -30,28 +31,28 @@ public class NorthwindIncludeNoTrackingQueryFbTest : NorthwindIncludeNoTrackingQ
 		: base(fixture)
 	{ }
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Filtered_include_with_multiple_ordering(bool async)
 	{
 		return base.Filtered_include_with_multiple_ordering(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Include_collection_with_outer_apply_with_filter(bool async)
 	{
 		return base.Include_collection_with_outer_apply_with_filter(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Include_collection_with_outer_apply_with_filter_non_equality(bool async)
 	{
 		return base.Include_collection_with_outer_apply_with_filter_non_equality(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Include_collection_with_cross_apply_with_filter(bool async)
 	{
@@ -72,7 +73,7 @@ public class NorthwindIncludeNoTrackingQueryFbTest : NorthwindIncludeNoTrackingQ
 		return base.Include_collection_OrderBy_list_contains(async);
 	}
 
-	[Theory(Skip = "Different ordering on Firebird.")]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Include_collection_with_multiple_conditional_order_by(bool async)
 	{
@@ -86,21 +87,21 @@ public class NorthwindIncludeNoTrackingQueryFbTest : NorthwindIncludeNoTrackingQ
 		return base.Include_duplicate_collection_result_operator2(async);
 	}
 
-	[Theory(Skip = "Different implicit ordering on Firebird.")]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Include_collection_take_no_order_by(bool async)
 	{
 		return base.Include_collection_take_no_order_by(async);
 	}
 
-	[Theory(Skip = "Different implicit ordering on Firebird.")]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Include_collection_skip_no_order_by(bool async)
 	{
 		return base.Include_collection_skip_no_order_by(async);
 	}
 
-	[Theory(Skip = "Different implicit ordering on Firebird.")]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Include_collection_skip_take_no_order_by(bool async)
 	{
@@ -114,7 +115,7 @@ public class NorthwindIncludeNoTrackingQueryFbTest : NorthwindIncludeNoTrackingQ
 		return base.Include_duplicate_collection_result_operator(async);
 	}
 
-	[Theory(Skip = "Different implicit ordering on Firebird.")]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Repro9735(bool async)
 	{
