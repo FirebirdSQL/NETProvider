@@ -15,8 +15,31 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
 
 jobs:
-  ci:
-    name: ${{ matrix.FIREBIRD_SELECTION }} - ${{ matrix.TEST_SUITE.name }}
+  build:
+    name: Build + Artifacts
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: .NET 11.0
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Build
+        run: .\build.ps1 -Configuration ${{ env.CONFIGURATION }}
+        shell: pwsh
+
+      - name: Publish Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: 'ci_${{ env.CONFIGURATION }}'
+          path: '.\\out\\'
+
+  tests:
+    name: Tests - ${{ matrix.FIREBIRD_SELECTION }} - ${{ matrix.TEST_SUITE.name }}
     runs-on: windows-2025
     strategy:
       fail-fast: false
@@ -76,9 +99,3 @@ jobs:
       - name: Tests
         run: dotnet test --project 'src\${{ matrix.TEST_SUITE.project }}\${{ matrix.TEST_SUITE.project }}.csproj' --no-build -c ${{ env.CONFIGURATION }} --output Detailed --filter "${{ matrix.TEST_SUITE.filter }}"
         shell: pwsh
-
-      - name: Publish Artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: 'ci_${{ matrix.TEST_SUITE.name }}_${{ matrix.FIREBIRD_SELECTION }}_${{ env.CONFIGURATION }}'
-          path: '.\\out\\'
