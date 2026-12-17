@@ -21,28 +21,25 @@ jobs:
         TEST_SUITE:
           - name: Tests-FirebirdClient-Default-Compression-CryptRequired
             project: FirebirdSql.Data.FirebirdClient.Tests
-            args: '--output Detailed --filter "FullyQualifiedName~\(Default\,True\,Required\)|Category=NoServer"'
+            filter: 'FullyQualifiedName~\(Default\,True\,Required\)|Category=NoServer'
           - name: Tests-FirebirdClient-Default-NoCompression-CryptRequired
             project: FirebirdSql.Data.FirebirdClient.Tests
-            args: '--output Detailed --filter "FullyQualifiedName~\(Default\,False\,Required\)|Category=NoServer"'
+            filter: 'FullyQualifiedName~\(Default\,False\,Required\)|Category=NoServer'
           - name: Tests-FirebirdClient-Default-Compression-CryptDisabled
             project: FirebirdSql.Data.FirebirdClient.Tests
-            args: '--output Detailed --filter "FullyQualifiedName~\(Default\,True\,Disabled\)|Category=NoServer"'
+            filter: 'FullyQualifiedName~\(Default\,True\,Disabled\)|Category=NoServer'
           - name: Tests-FirebirdClient-Default-NoCompression-CryptDisabled
             project: FirebirdSql.Data.FirebirdClient.Tests
-            args: '--output Detailed --filter "FullyQualifiedName~\(Default\,False\,Disabled\)|Category=NoServer"'
+            filter: 'FullyQualifiedName~\(Default\,False\,Disabled\)|Category=NoServer'
           - name: Tests-FirebirdClient-Embedded
             project: FirebirdSql.Data.FirebirdClient.Tests
-            args: '--output Detailed --filter "FullyQualifiedName~\(Embedded\,False\,Disabled\)|Category=NoServer"'
+            filter: 'FullyQualifiedName~\(Embedded\,False\,Disabled\)|Category=NoServer'
           - name: Tests-EFCore
             project: FirebirdSql.EntityFrameworkCore.Firebird.Tests
-            args: '--output Detailed'
           - name: Tests-EFCore-Functional
             project: FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests
-            args: ''
           - name: Tests-EF6
             project: EntityFramework.Firebird.Tests
-            args: '--output Detailed'
     timeout-minutes: 120
     steps:
       - name: Checkout
@@ -70,7 +67,7 @@ jobs:
         shell: pwsh
 
       - name: Tests
-        run: dotnet test --project 'src\${{ matrix.TEST_SUITE.project }}\${{ matrix.TEST_SUITE.project }}.csproj' --no-build -c ${{ env.CONFIGURATION }} ${{ matrix.TEST_SUITE.args }}
+        run: dotnet test --project 'src\${{ matrix.TEST_SUITE.project }}\${{ matrix.TEST_SUITE.project }}.csproj' --no-build -c ${{ env.CONFIGURATION }} --output Detailed ${{ matrix.TEST_SUITE.filter && format('--filter "{0}"', matrix.TEST_SUITE.filter) || '' }}
         shell: pwsh
 
       - name: Publish Artifacts
