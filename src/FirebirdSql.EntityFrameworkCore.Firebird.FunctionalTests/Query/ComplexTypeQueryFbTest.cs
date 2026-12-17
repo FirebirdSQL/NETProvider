@@ -44,140 +44,101 @@ public class ComplexTypeQueryFbTest : ComplexTypeQueryRelationalTestBase<Complex
 				.Union(ss.Set<Customer>().Select(c => c.BillingAddress.AddressLine1)));
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Project_same_entity_with_nested_complex_type_twice_with_pushdown(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Project_same_entity_with_nested_complex_type_twice_with_pushdown(async);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Project_same_entity_with_nested_complex_type_twice_with_double_pushdown(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Project_same_entity_with_nested_complex_type_twice_with_double_pushdown(async);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Project_same_entity_with_struct_nested_complex_type_twice_with_double_pushdown(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Project_same_entity_with_struct_nested_complex_type_twice_with_double_pushdown(async);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Project_same_entity_with_struct_nested_complex_type_twice_with_pushdown(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Project_same_entity_with_struct_nested_complex_type_twice_with_pushdown(async);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Project_same_nested_complex_type_twice_with_double_pushdown(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Project_same_nested_complex_type_twice_with_double_pushdown(async);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Project_same_nested_complex_type_twice_with_pushdown(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Project_same_nested_complex_type_twice_with_pushdown(async);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Project_same_struct_nested_complex_type_twice_with_double_pushdown(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Project_same_struct_nested_complex_type_twice_with_double_pushdown(async);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Project_same_struct_nested_complex_type_twice_with_pushdown(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Project_same_struct_nested_complex_type_twice_with_pushdown(async);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Union_of_same_entity_with_nested_complex_type_projected_twice_with_double_pushdown(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Union_of_same_entity_with_nested_complex_type_projected_twice_with_double_pushdown(async);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Union_of_same_entity_with_nested_complex_type_projected_twice_with_pushdown(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Union_of_same_entity_with_nested_complex_type_projected_twice_with_pushdown(async);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Union_of_same_nested_complex_type_projected_twice_with_double_pushdown(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Union_of_same_nested_complex_type_projected_twice_with_double_pushdown(async);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Union_of_same_nested_complex_type_projected_twice_with_pushdown(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Union_of_same_nested_complex_type_projected_twice_with_pushdown(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Same_entity_with_complex_type_projected_twice_with_pushdown_as_part_of_another_projection(bool async)
 	{
 		return base.Same_entity_with_complex_type_projected_twice_with_pushdown_as_part_of_another_projection(async);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Same_complex_type_projected_twice_with_pushdown_as_part_of_another_projection(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Same_complex_type_projected_twice_with_pushdown_as_part_of_another_projection(async);
 	}
 

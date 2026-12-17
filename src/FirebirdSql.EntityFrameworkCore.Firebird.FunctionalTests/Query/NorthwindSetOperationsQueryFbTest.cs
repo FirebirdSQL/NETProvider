@@ -31,20 +31,17 @@ public class NorthwindSetOperationsQueryFbTest : NorthwindSetOperationsQueryRela
 		: base(fixture)
 	{ }
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Union_Select_scalar(bool async)
 	{
 		return base.Union_Select_scalar(async);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird5, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird5OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Union_inside_Concat(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan5())
-			return Task.CompletedTask;
 		return base.Union_inside_Concat(async);
 	}
 

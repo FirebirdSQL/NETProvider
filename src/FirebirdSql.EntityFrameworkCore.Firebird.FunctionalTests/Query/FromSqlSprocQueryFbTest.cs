@@ -145,7 +145,7 @@ public class FromSqlSprocQueryFbTest : FromSqlSprocQueryTestBase<NorthwindQueryF
 		return base.From_sql_queryable_stored_procedure_take_on_client(async);
 	}
 
-	[Theory(Skip = SkipReasons.DoesNotHaveTheData)]
+	[Theory]
 	[InlineData(false)]
 	[InlineData(true)]
 	public override Task From_sql_queryable_stored_procedure_with_include_throws(bool async)

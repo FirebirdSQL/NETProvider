@@ -16,10 +16,12 @@
 //$Authors = Jiri Cincura (jiri@cincura.net)
 
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.Helpers;
 using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore.Query;
+using Microsoft.EntityFrameworkCore.TestModels.Northwind;
 using Microsoft.EntityFrameworkCore.TestUtilities;
 using Xunit;
 
@@ -31,14 +33,14 @@ public class NorthwindAggregateOperatorsQueryFbTest : NorthwindAggregateOperator
 		: base(fixture)
 	{ }
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Multiple_collection_navigation_with_FirstOrDefault_chained(bool async)
 	{
 		return base.Multiple_collection_navigation_with_FirstOrDefault_chained(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override async Task Contains_with_local_enumerable_inline(bool async)
 	{
@@ -47,7 +49,7 @@ public class NorthwindAggregateOperatorsQueryFbTest : NorthwindAggregateOperator
 				await base.Contains_with_local_enumerable_inline(async));
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override async Task Contains_with_local_enumerable_inline_closure_mix(bool async)
 	{
@@ -101,11 +103,8 @@ public class NorthwindAggregateOperatorsQueryFbTest : NorthwindAggregateOperator
 	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task MinBy_over_subquery(bool async)
-	{
-		// FISSA and PARIS both have no orders, hence the minimum is a tie and Firebird 3 returns the other row
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
-		return base.MinBy_over_subquery(async);
-	}
+		=> AssertMinBy(
+			async,
+			ss => ss.Set<Customer>().Where(c => c.CustomerID != "PARIS"),
+			selector: c => c.Orders.Sum(o => o.OrderID));
 }

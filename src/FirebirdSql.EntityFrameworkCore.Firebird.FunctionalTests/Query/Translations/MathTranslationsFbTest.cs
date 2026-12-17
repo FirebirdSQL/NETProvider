@@ -13,7 +13,7 @@
  *    All Rights Reserved.
  */
 
-//$Authors = Niek Schoemaker (@niekschoemaker)
+//$Authors = Niek Schoemaker (@niekschoemaker), Jiri Cincura (jiri@cincura.net)
 
 using System.Threading.Tasks;
 using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.Helpers;
@@ -170,7 +170,7 @@ public class MathTranslationsFbTest : MathTranslationsTestBase<BasicTypesQueryFb
 		return base.Round_with_digits_float();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
+	[Fact]
 	public override Task Sign_float()
 	{
 		return base.Sign_float();

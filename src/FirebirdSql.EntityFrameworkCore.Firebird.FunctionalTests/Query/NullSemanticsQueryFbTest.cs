@@ -42,14 +42,14 @@ public class NullSemanticsQueryFbTest : NullSemanticsQueryTestBase<NullSemantics
 		return context;
 	}
 
-	[Theory(Skip = "efcore#34906")]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task CaseOpWhen_predicate(bool async)
 	{
 		return base.CaseOpWhen_predicate(async);
 	}
 
-	[Theory(Skip = "efcore#34906")]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task CaseOpWhen_projection(bool async)
 	{

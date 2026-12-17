@@ -30,52 +30,49 @@ public class NorthwindSplitIncludeQueryFbTest : NorthwindSplitIncludeQueryTestBa
 		: base(fixture)
 	{ }
 
-	[Theory(Skip = "Different implicit ordering on Firebird.")]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Repro9735(bool async)
 	{
 		return base.Repro9735(async);
 	}
 
-	[Theory(Skip = "Different implicit ordering on Firebird.")]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Include_collection_SelectMany_GroupBy_Select(bool async)
 	{
 		return base.Include_collection_SelectMany_GroupBy_Select(async);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Include_collection_OrderBy_list_contains(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Include_collection_OrderBy_list_contains(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Filtered_include_with_multiple_ordering(bool async)
 	{
 		return base.Filtered_include_with_multiple_ordering(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Include_collection_with_cross_apply_with_filter(bool async)
 	{
 		return base.Include_collection_with_cross_apply_with_filter(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Include_collection_with_outer_apply_with_filter_non_equality(bool async)
 	{
 		return base.Include_collection_with_outer_apply_with_filter_non_equality(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Include_collection_with_outer_apply_with_filter(bool async)
 	{

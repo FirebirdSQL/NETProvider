@@ -17,6 +17,7 @@
 
 using System.Threading.Tasks;
 using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.Helpers;
+using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.Query.Inheritance;
 using Xunit;
@@ -29,21 +30,21 @@ public class TPTManyToManyNoTrackingQueryFbTest : TPTManyToManyNoTrackingQueryRe
 		: base(fixture)
 	{ }
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Filtered_include_skip_navigation_order_by_skip_take_then_include_skip_navigation_where(bool async)
 	{
 		return base.Filtered_include_skip_navigation_order_by_skip_take_then_include_skip_navigation_where(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Skip_navigation_order_by_single_or_default(bool async)
 	{
 		return base.Skip_navigation_order_by_single_or_default(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Filtered_include_skip_navigation_order_by_skip_take_then_include_skip_navigation_where_EF_Property(bool async)
 	{

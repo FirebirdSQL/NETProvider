@@ -32,33 +32,24 @@ public class OwnedNavigationsProjectionFbTest : OwnedNavigationsProjectionRelati
 		Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(TrackingData))]
 	public override Task Select_subquery_optional_related_FirstOrDefault(QueryTrackingBehavior queryTrackingBehavior)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Select_subquery_optional_related_FirstOrDefault(queryTrackingBehavior);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(TrackingData))]
 	public override Task Select_subquery_required_related_FirstOrDefault(QueryTrackingBehavior queryTrackingBehavior)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Select_subquery_required_related_FirstOrDefault(queryTrackingBehavior);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(TrackingData))]
 	public override Task Select_subquery_FirstOrDefault_complex_collection(QueryTrackingBehavior queryTrackingBehavior)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Select_subquery_FirstOrDefault_complex_collection(queryTrackingBehavior);
 	}
 }

@@ -44,69 +44,66 @@ public class ComplexNavigationsSharedTypeQueryFbTest : ComplexNavigationsSharedT
 		return AssertTranslationFailed(() => base.GroupJoin_client_method_in_OrderBy(async));
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task GroupJoin_with_subquery_on_inner(bool async)
 	{
 		return base.GroupJoin_with_subquery_on_inner(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task GroupJoin_with_subquery_on_inner_and_no_DefaultIfEmpty(bool async)
 	{
 		return base.GroupJoin_with_subquery_on_inner_and_no_DefaultIfEmpty(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Let_let_contains_from_outer_let(bool async)
 	{
 		return base.Let_let_contains_from_outer_let(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Nested_SelectMany_correlated_with_join_table_correctly_translated_to_apply(bool async)
 	{
 		return base.Nested_SelectMany_correlated_with_join_table_correctly_translated_to_apply(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Prune_does_not_throw_null_ref(bool async)
 	{
 		return base.Prune_does_not_throw_null_ref(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Correlated_projection_with_first(bool async)
 	{
 		return base.Correlated_projection_with_first(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Multiple_select_many_in_projection(bool async)
 	{
 		return base.Multiple_select_many_in_projection(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Single_select_many_in_projection_with_take(bool async)
 	{
 		return base.Single_select_many_in_projection_with_take(async);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Project_shadow_properties10(bool async)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Project_shadow_properties10(async);
 	}
 }

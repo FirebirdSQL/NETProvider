@@ -18,6 +18,7 @@
 using System;
 using System.Threading.Tasks;
 using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.Helpers;
+using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.TestUtilities;
@@ -31,77 +32,77 @@ public class NorthwindGroupByQueryFbTest : NorthwindGroupByQueryRelationalTestBa
 		: base(fixture)
 	{ }
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Select_uncorrelated_collection_with_groupby_works(bool async)
 	{
 		return base.Select_uncorrelated_collection_with_groupby_works(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Select_uncorrelated_collection_with_groupby_multiple_collections_work(bool async)
 	{
 		return base.Select_uncorrelated_collection_with_groupby_multiple_collections_work(async);
 	}
 
-	[Theory(Skip = "efcore#19027")]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task GroupBy_scalar_subquery(bool async)
 	{
 		return base.GroupBy_scalar_subquery(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task AsEnumerable_in_subquery_for_GroupBy(bool async)
 	{
 		return base.AsEnumerable_in_subquery_for_GroupBy(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Complex_query_with_group_by_in_subquery5(bool async)
 	{
 		return base.Complex_query_with_group_by_in_subquery5(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Complex_query_with_groupBy_in_subquery1(bool async)
 	{
 		return base.Complex_query_with_groupBy_in_subquery1(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Complex_query_with_groupBy_in_subquery2(bool async)
 	{
 		return base.Complex_query_with_groupBy_in_subquery2(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Complex_query_with_groupBy_in_subquery3(bool async)
 	{
 		return base.Complex_query_with_groupBy_in_subquery3(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Complex_query_with_groupBy_in_subquery4(bool async)
 	{
 		return base.Complex_query_with_groupBy_in_subquery4(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Select_nested_collection_with_groupby(bool async)
 	{
 		return base.Select_nested_collection_with_groupby(async);
 	}
 
-	[Theory(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Select_uncorrelated_collection_with_groupby_when_outer_is_distinct(bool async)
 	{

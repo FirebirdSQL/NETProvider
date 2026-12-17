@@ -13,7 +13,7 @@
  *    All Rights Reserved.
  */
 
-//$Authors = Niek Schoemaker (@niekschoemaker)
+//$Authors = Niek Schoemaker (@niekschoemaker), Jiri Cincura (jiri@cincura.net)
 
 using System.Threading.Tasks;
 using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.Helpers;
@@ -46,13 +46,13 @@ public class DateTimeOffsetTranslationsFbTest : DateTimeOffsetTranslationsTestBa
 		return base.UtcNow();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Fact]
 	public override Task AddMilliseconds()
 	{
 		return base.AddMilliseconds();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Fact]
 	public override Task AddMinutes()
 	{
 		return base.AddMinutes();

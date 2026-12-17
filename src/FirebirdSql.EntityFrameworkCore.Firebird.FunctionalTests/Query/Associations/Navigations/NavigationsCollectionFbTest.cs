@@ -33,13 +33,10 @@ public class NavigationsCollectionFbTest : NavigationsCollectionRelationalTestBa
 		Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
 	}
 
-	[Theory]
+	[Theory(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	[MemberData(nameof(TrackingData))]
 	public override Task Distinct_projected(QueryTrackingBehavior queryTrackingBehavior)
 	{
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return Task.CompletedTask;
 		return base.Distinct_projected(queryTrackingBehavior);
 	}
 }

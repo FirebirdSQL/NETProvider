@@ -17,7 +17,6 @@
 
 using System;
 using System.Threading.Tasks;
-using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.Helpers;
 using FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.TestUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -32,7 +31,7 @@ public class OwnedEntityQueryFbTest(NonSharedFixture fixture) : OwnedEntityQuery
 {
 	protected override ITestStoreFactory NonSharedTestStoreFactory => FbTestStoreFactory.Instance;
 
-	[Theory(Skip = SkipReasons.HasDataInTheSameTransactionAsDDL)]
+	[Theory]
 	[MemberData(nameof(IsAsyncData))]
 	public override Task Multiple_owned_reference_mapped_to_own_table_containing_owned_collection_in_split_query(bool async)
 	{

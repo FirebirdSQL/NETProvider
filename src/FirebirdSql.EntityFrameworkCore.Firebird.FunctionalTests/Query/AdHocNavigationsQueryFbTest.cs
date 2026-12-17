@@ -30,19 +30,19 @@ public class AdHocNavigationsQueryFbTest(NonSharedFixture fixture) : AdHocNaviga
 {
 	protected override ITestStoreFactory NonSharedTestStoreFactory => FbTestStoreFactory.Instance;
 
-	[Fact(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Fact(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	public override Task Let_multiple_references_with_reference_to_outer()
 	{
 		return base.Let_multiple_references_with_reference_to_outer();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Fact(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	public override Task Projection_with_multiple_includes_and_subquery_with_set_operation()
 	{
 		return base.Projection_with_multiple_includes_and_subquery_with_set_operation();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedOnFirebird)]
+	[Fact(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	public override Task SelectMany_and_collection_in_projection_in_FirstOrDefault()
 	{
 		return base.SelectMany_and_collection_in_projection_in_FirstOrDefault();

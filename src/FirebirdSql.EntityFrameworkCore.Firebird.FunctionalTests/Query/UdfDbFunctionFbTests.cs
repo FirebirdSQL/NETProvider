@@ -39,75 +39,69 @@ public class UdfDbFunctionFbTests : UdfDbFunctionTestBase<UdfDbFunctionFbTests.F
 		base.QF_Select_Correlated_Subquery_In_Anonymous_MultipleCollections();
 	}
 
-	[Fact]
+	[Fact(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	public override void QF_Select_Correlated_Subquery_In_Anonymous()
 	{
 		// that needs LATERAL which is Firebird 4+
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return;
 		base.QF_Select_Correlated_Subquery_In_Anonymous();
 	}
 
-	[Fact]
+	[Fact(Skip = SkipReasons.RequiresFirebird4, SkipType = typeof(FbTestStore), SkipUnless = nameof(FbTestStore.IsFirebird4OrLater))]
 	public override void QF_Correlated_Func_Call_With_Navigation()
 	{
 		// that needs LATERAL which is Firebird 4+
-		var fbTestStore = (FbTestStore)Fixture.TestStore;
-		if (fbTestStore.ServerLessThan4())
-			return;
 		base.QF_Correlated_Func_Call_With_Navigation();
 	}
 
-	[Fact(Skip = SkipReasons.DoesNotHaveTheData)]
+	[Fact]
 	public override void QF_CrossJoin_Not_Correlated()
 	{
 		base.QF_CrossJoin_Not_Correlated();
 	}
 
-	[Fact(Skip = SkipReasons.DoesNotHaveTheData)]
+	[Fact]
 	public override void DbSet_mapped_to_function()
 	{
 		base.DbSet_mapped_to_function();
 	}
 
-	[Fact(Skip = SkipReasons.DoesNotHaveTheData)]
+	[Fact]
 	public override void QF_LeftJoin_Select_Result()
 	{
 		base.QF_LeftJoin_Select_Result();
 	}
 
-	[Fact(Skip = SkipReasons.DoesNotHaveTheData)]
+	[Fact]
 	public override void QF_Join()
 	{
 		base.QF_Join();
 	}
 
-	[Fact(Skip = SkipReasons.DoesNotHaveTheData)]
+	[Fact]
 	public override void QF_LeftJoin_Select_Anonymous()
 	{
 		base.QF_LeftJoin_Select_Anonymous();
 	}
 
-	[Fact(Skip = SkipReasons.DoesNotHaveTheData)]
+	[Fact]
 	public override void QF_Stand_Alone_Parameter()
 	{
 		base.QF_Stand_Alone_Parameter();
 	}
 
-	[Fact(Skip = SkipReasons.DoesNotHaveTheData)]
+	[Fact]
 	public override void QF_Stand_Alone()
 	{
 		base.QF_Stand_Alone();
 	}
 
-	[Fact(Skip = SkipReasons.DoesNotHaveTheData)]
+	[Fact]
 	public override void QF_Nested()
 	{
 		base.QF_Nested();
 	}
 
-	[Fact(Skip = SkipReasons.DoesNotHaveTheData)]
+	[Fact]
 	public override void QF_CrossJoin_Parameter()
 	{
 		base.QF_CrossJoin_Parameter();
