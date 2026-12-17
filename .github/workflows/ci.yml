@@ -12,7 +12,7 @@ env:
 
 jobs:
   ci:
-    name: ${{ matrix.FIREBIRD_SELECTION }}, ${{ matrix.TEST_SUITE.name }}
+    name: ${{ matrix.FIREBIRD_SELECTION }} - ${{ matrix.TEST_SUITE.name }}
     runs-on: windows-2025
     strategy:
       fail-fast: false
