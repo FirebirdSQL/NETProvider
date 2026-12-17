@@ -67,18 +67,28 @@ public class FbDateAddTranslator : IMethodCallTranslator
 			return null;
 
 		var amount = _fbSqlExpressionFactory.ApplyDefaultTypeMapping(arguments[0]);
-		// Firebird rounds DATEADD amounts to whole units except for MILLISECOND.
-		if (amount.Type == typeof(double) && MillisecondsPerPart.TryGetValue(part, out var scale))
+		if (amount.Type != typeof(double) || !MillisecondsPerPart.TryGetValue(part, out var scale))
+			return DateAdd(part, amount);
+
+		// Keep the original unit for whole values; Firebird accepts fractional amounts only for MILLISECOND.
+		if (amount is SqlConstantExpression constant)
 		{
-			amount = _fbSqlExpressionFactory.Multiply(amount, _fbSqlExpressionFactory.Constant(scale));
-			part = "MILLISECOND";
+			return constant.Value is double value && double.IsFinite(value) && value != Math.Truncate(value)
+				? AddMilliseconds()
+				: DateAdd(part, amount);
 		}
-		return _fbSqlExpressionFactory.ApplyDefaultTypeMapping(_fbSqlExpressionFactory.Function(
-			"DATEADD",
-			new[] { _fbSqlExpressionFactory.Fragment(part), amount, instance },
-			true,
-			new[] { false, true, true },
-			instance.Type,
-			instance.TypeMapping));
+
+		var wholeAmount = _fbSqlExpressionFactory.Function("TRUNC", [amount], true, [true], typeof(double), amount.TypeMapping);
+		return _fbSqlExpressionFactory.Case(
+			[new CaseWhenClause(_fbSqlExpressionFactory.Equal(amount, wholeAmount), DateAdd(part, amount))],
+			AddMilliseconds());
+
+		SqlExpression AddMilliseconds()
+			=> DateAdd("MILLISECOND", _fbSqlExpressionFactory.Multiply(amount, _fbSqlExpressionFactory.Constant(scale)));
+
+		SqlExpression DateAdd(string datePart, SqlExpression dateAmount)
+			=> _fbSqlExpressionFactory.ApplyDefaultTypeMapping(_fbSqlExpressionFactory.Function(
+				"DATEADD", [_fbSqlExpressionFactory.Fragment(datePart), dateAmount, instance],
+				true, [false, true, true], instance.Type, instance.TypeMapping));
 	}
 }
