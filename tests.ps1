@@ -131,7 +131,7 @@ function Tests-EFCore() {
 	Check-ExitCode
 }
 function Tests-EFCore-Functional() {
-	dotnet test --project "$baseDir\src\FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests\	FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.csproj" --no-build -c $Configuration
+	dotnet test --project "$baseDir\src\FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests\FirebirdSql.EntityFrameworkCore.Firebird.FunctionalTests.csproj" --no-build -c $Configuration
 	Check-ExitCode
 }
 
