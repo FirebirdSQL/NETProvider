@@ -57,6 +57,13 @@ public class AdHocQuerySplittingQueryFbTest(NonSharedFixture fixture) : AdHocQue
 #pragma warning restore EF1001
 	}
 
+	protected override TestStore CreateTestStore33826()
+	{
+		var testStore = (RelationalTestStore)NonSharedTestStoreFactory.Create($"{NonSharedStoreName}_33826");
+		testStore.UseConnectionString = true;
+		return testStore;
+	}
+
 	[Fact(Skip = "Not supported because of current test initialization setup.")]
 	public override Task Can_query_with_nav_collection_in_projection_with_split_query_in_parallel_async()
 	{

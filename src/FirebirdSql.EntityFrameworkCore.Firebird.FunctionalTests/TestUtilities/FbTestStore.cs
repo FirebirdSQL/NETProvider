@@ -124,8 +124,9 @@ public class FbTestStore : RelationalTestStore
 	}
 
 	public override DbContextOptionsBuilder AddProviderOptions(DbContextOptionsBuilder builder)
-		=> builder.UseFirebird(Connection,
-			x => x.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery));
+		=> UseConnectionString
+			? builder.UseFirebird(ConnectionString, x => x.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery))
+			: builder.UseFirebird(Connection, x => x.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery));
 
 	async Task RecreateDatabaseAsync()
 	{
