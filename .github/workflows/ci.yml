@@ -80,10 +80,6 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
-      - name: Build
-        run: .\build.ps1 -Configuration ${{ env.CONFIGURATION }}
-        shell: pwsh
-
       - name: Firebird
         run: |
           $firebirdDir = Join-Path $env:RUNNER_TEMP 'firebird'
@@ -97,5 +93,5 @@ jobs:
         shell: pwsh
 
       - name: Tests
-        run: dotnet test --project 'src\${{ matrix.TEST_SUITE.project }}\${{ matrix.TEST_SUITE.project }}.csproj' --no-build -c ${{ env.CONFIGURATION }} --output Detailed --filter "${{ matrix.TEST_SUITE.filter }}"
+        run: dotnet test --project 'src\${{ matrix.TEST_SUITE.project }}\${{ matrix.TEST_SUITE.project }}.csproj' -c ${{ env.CONFIGURATION }} --output Detailed --filter "${{ matrix.TEST_SUITE.filter }}"
         shell: pwsh
