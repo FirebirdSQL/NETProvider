@@ -105,7 +105,11 @@ jobs:
             'WireCrypt = Enabled'
           )
           $securityDb = Get-ChildItem $firebirdDir -Filter "security$major.fdb"
-          "create user SYSDBA password 'masterkey' using plugin Srp;`ncreate global mapping trusted_auth using plugin win_sspi from any user to user;`ncommit;" | & (Join-Path $firebirdDir 'isql.exe') -q -bail -user SYSDBA $securityDb.FullName
+          @(
+            "create user SYSDBA password 'masterkey' using plugin Srp;"
+            'create global mapping trusted_auth using plugin win_sspi from any user to user;'
+            'commit;'
+          ) | & (Join-Path $firebirdDir 'isql.exe') -q -bail -user SYSDBA $securityDb.FullName
           if ($LASTEXITCODE -ne 0) { throw 'Security database setup failed.' }
           New-Item (Join-Path $firebirdDir 'firebird.log') -ItemType File | Out-Null
 
