@@ -99,7 +99,11 @@ jobs:
 
           $major = '${{ matrix.FIREBIRD_SELECTION.major }}'
           $authServer = if ($major -eq '3') { 'Srp, Win_Sspi' } else { 'Srp256, Srp, Win_Sspi' }
-          Add-Content (Join-Path $firebirdDir 'firebird.conf') "`nAuthServer = $authServer`nWireCrypt = Enabled"
+          Add-Content (Join-Path $firebirdDir 'firebird.conf') @(
+            ''
+            "AuthServer = $authServer"
+            'WireCrypt = Enabled'
+          )
           $securityDb = Get-ChildItem $firebirdDir -Filter "security$major.fdb"
           "create user SYSDBA password 'masterkey' using plugin Srp;`ncreate global mapping trusted_auth using plugin win_sspi from any user to user;`ncommit;" | & (Join-Path $firebirdDir 'isql.exe') -q -bail -user SYSDBA $securityDb.FullName
           if ($LASTEXITCODE -ne 0) { throw 'Security database setup failed.' }
