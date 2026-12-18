@@ -44,8 +44,6 @@ public class FbStringReplaceTranslator : IMethodCallTranslator
 
 		var oldValue = _fbSqlExpressionFactory.ApplyDefaultTypeMapping(arguments[0]);
 		var newValue = _fbSqlExpressionFactory.ApplyDefaultTypeMapping(arguments[1]);
-		if (method == ReplaceMethod)
-			newValue = _fbSqlExpressionFactory.Coalesce(newValue, _fbSqlExpressionFactory.Constant(string.Empty));
 
 		return _fbSqlExpressionFactory.Function("REPLACE", [instance, oldValue, newValue], true, [true, true, true], instance.Type, instance.TypeMapping);
 	}

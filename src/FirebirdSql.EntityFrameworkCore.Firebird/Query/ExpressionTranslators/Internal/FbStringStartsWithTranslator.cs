@@ -65,12 +65,12 @@ public class FbStringStartsWithTranslator : IMethodCallTranslator
 			likePattern = startsWith ? factory.Add(escaped, wildcard) : factory.Add(wildcard, escaped);
 		}
 
-		return TranslateEscapedLike(factory, instance, likePattern);
+		return TranslateEscapedLike(factory, instance, likePattern, pattern);
 
 		SqlExpression Escape(SqlExpression value, string search, string replacement)
 			=> factory.Function("REPLACE", [value, factory.Constant(search), factory.Constant(replacement)], true, [true, false, false], typeof(string));
 	}
 
-	internal static SqlExpression TranslateEscapedLike(FbSqlExpressionFactory factory, SqlExpression instance, SqlExpression pattern)
-		=> factory.AndAlso(factory.Like(instance, pattern, factory.Constant("!")), factory.AndAlso(factory.IsNotNull(instance), factory.IsNotNull(pattern)));
+	internal static SqlExpression TranslateEscapedLike(FbSqlExpressionFactory factory, SqlExpression instance, SqlExpression pattern, SqlExpression patternToCheck)
+		=> factory.AndAlso(factory.Like(instance, pattern, factory.Constant("!")), factory.AndAlso(factory.IsNotNull(instance), factory.IsNotNull(patternToCheck)));
 }

@@ -66,7 +66,7 @@ public class FbSqlTranslatingExpressionVisitor : RelationalSqlTranslatingExpress
 			instance = sqlExpressionFactory.ApplyDefaultTypeMapping(instance);
 			var typeMapping = instance.TypeMapping;
 			var escapedPattern = new SqlParameterExpression(runtimeParameter.Name, typeof(string), typeMapping);
-			return FbStringStartsWithTranslator.TranslateEscapedLike(sqlExpressionFactory, instance, escapedPattern);
+			return FbStringStartsWithTranslator.TranslateEscapedLike(sqlExpressionFactory, instance, escapedPattern, escapedPattern);
 		}
 
 		return base.VisitMethodCall(methodCallExpression);
