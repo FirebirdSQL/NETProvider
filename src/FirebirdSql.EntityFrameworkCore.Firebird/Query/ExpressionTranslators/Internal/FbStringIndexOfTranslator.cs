@@ -33,6 +33,8 @@ public class FbStringIndexOfTranslator : IMethodCallTranslator
 
 	static readonly MethodInfo IndexOfMethodInfoWithStartingPosition
 		= typeof(string).GetRuntimeMethod(nameof(string.IndexOf), new[] { typeof(string), typeof(int) });
+	static readonly MethodInfo IndexOfCharMethod = typeof(string).GetRuntimeMethod(nameof(string.IndexOf), new[] { typeof(char) });
+	static readonly MethodInfo IndexOfCharWithStartingPositionMethod = typeof(string).GetRuntimeMethod(nameof(string.IndexOf), new[] { typeof(char), typeof(int) });
 
 	readonly FbSqlExpressionFactory _fbSqlExpressionFactory;
 
@@ -43,7 +45,7 @@ public class FbStringIndexOfTranslator : IMethodCallTranslator
 
 	public SqlExpression Translate(SqlExpression instance, MethodInfo method, IReadOnlyList<SqlExpression> arguments, IDiagnosticsLogger<DbLoggerCategory.Query> logger)
 	{
-		if (method.Equals(IndexOfMethodInfo))
+		if (method == IndexOfMethodInfo || method == IndexOfCharMethod)
 		{
 			var args = new List<SqlExpression>();
 			args.Add(_fbSqlExpressionFactory.ApplyDefaultTypeMapping(arguments[0]));
@@ -52,7 +54,7 @@ public class FbStringIndexOfTranslator : IMethodCallTranslator
 				_fbSqlExpressionFactory.Function("POSITION", args, true, Enumerable.Repeat(true, args.Count), typeof(int)),
 				_fbSqlExpressionFactory.Constant(1));
 		}
-		if (method.Equals(IndexOfMethodInfoWithStartingPosition))
+		if (method == IndexOfMethodInfoWithStartingPosition || method == IndexOfCharWithStartingPositionMethod)
 		{
 			var args = new List<SqlExpression>();
 			args.Add(_fbSqlExpressionFactory.ApplyDefaultTypeMapping(arguments[0]));

@@ -38,12 +38,6 @@ public class TimeOnlyTranslationsFbTest : TimeOnlyTranslationsTestBase<BasicType
 		return base.Add_TimeSpan();
 	}
 
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task IsBetween()
-	{
-		return base.IsBetween();
-	}
-
 	[Fact(Skip = SkipReasons.NotSupportedOnFirebird)]
 	public override Task Microsecond()
 	{

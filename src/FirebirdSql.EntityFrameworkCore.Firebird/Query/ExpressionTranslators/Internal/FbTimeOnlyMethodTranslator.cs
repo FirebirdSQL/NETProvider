@@ -29,6 +29,7 @@ public class FbTimeOnlyMethodTranslator : IMethodCallTranslator
 {
 	static readonly MethodInfo FromDateTime = typeof(TimeOnly).GetRuntimeMethod(nameof(TimeOnly.FromDateTime), [typeof(DateTime)]);
 	static readonly MethodInfo FromTimeSpan = typeof(TimeOnly).GetRuntimeMethod(nameof(TimeOnly.FromTimeSpan), [typeof(TimeSpan)]);
+	static readonly MethodInfo IsBetween = typeof(TimeOnly).GetRuntimeMethod(nameof(TimeOnly.IsBetween), [typeof(TimeOnly), typeof(TimeOnly)]);
 
 	readonly ISqlExpressionFactory _sqlExpressionFactory;
 
@@ -47,6 +48,18 @@ public class FbTimeOnlyMethodTranslator : IMethodCallTranslator
 		if ((method == FromDateTime || method == FromTimeSpan) && instance is null && arguments.Count == 1)
 		{
 			return _sqlExpressionFactory.Convert(arguments[0], typeof(TimeOnly));
+		}
+		if (method == IsBetween && instance is ColumnExpression or SqlConstantExpression or SqlParameterExpression)
+		{
+			var start = arguments[0];
+			var end = arguments[1];
+			var atOrAfterStart = _sqlExpressionFactory.GreaterThanOrEqual(instance, start);
+			var beforeEnd = _sqlExpressionFactory.LessThan(instance, end);
+
+			// A range crossing midnight includes either side of midnight; equal endpoints form an empty range.
+			return _sqlExpressionFactory.Case(
+				[new CaseWhenClause(_sqlExpressionFactory.GreaterThan(start, end), _sqlExpressionFactory.OrElse(atOrAfterStart, beforeEnd))],
+				_sqlExpressionFactory.AndAlso(atOrAfterStart, beforeEnd));
 		}
 
 		return null;

@@ -33,6 +33,9 @@ public class FbSqlExpressionFactory : SqlExpressionFactory
 	public FbSpacedFunctionExpression SpacedFunction(string name, IEnumerable<SqlExpression> arguments, bool nullable, IEnumerable<bool> argumentsPropagateNullability, Type type, RelationalTypeMapping typeMapping = null)
 		=> (FbSpacedFunctionExpression)ApplyDefaultTypeMapping(new FbSpacedFunctionExpression(name, arguments, nullable, argumentsPropagateNullability, type, typeMapping));
 
+	public RelationalTypeMapping FindMapping(Type type)
+		=> Dependencies.TypeMappingSource.FindMapping(type, Dependencies.Model);
+
 	public override SqlExpression ApplyTypeMapping(SqlExpression sqlExpression, RelationalTypeMapping typeMapping)
 		=> sqlExpression == null || sqlExpression.TypeMapping != null
 			? sqlExpression

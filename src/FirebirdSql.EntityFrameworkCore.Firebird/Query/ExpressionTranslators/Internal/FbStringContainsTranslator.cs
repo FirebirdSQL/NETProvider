@@ -28,6 +28,7 @@ namespace FirebirdSql.EntityFrameworkCore.Firebird.Query.ExpressionTranslators.I
 public class FbStringContainsTranslator : IMethodCallTranslator
 {
 	static readonly MethodInfo MethodInfo = typeof(string).GetRuntimeMethod(nameof(string.Contains), new[] { typeof(string) });
+	static readonly MethodInfo ContainsCharMethod = typeof(string).GetRuntimeMethod(nameof(string.Contains), new[] { typeof(char) });
 
 	readonly FbSqlExpressionFactory _fbSqlExpressionFactory;
 
@@ -38,7 +39,7 @@ public class FbStringContainsTranslator : IMethodCallTranslator
 
 	public SqlExpression Translate(SqlExpression instance, MethodInfo method, IReadOnlyList<SqlExpression> arguments, IDiagnosticsLogger<DbLoggerCategory.Query> logger)
 	{
-		if (!method.Equals(MethodInfo))
+		if (method != MethodInfo && method != ContainsCharMethod)
 			return null;
 
 		var patternExpression = _fbSqlExpressionFactory.ApplyDefaultTypeMapping(arguments[0]);
@@ -50,15 +51,6 @@ public class FbStringContainsTranslator : IMethodCallTranslator
 				new[] { true, true },
 				typeof(int)),
 			_fbSqlExpressionFactory.Constant(0));
-		var matchingExpression = patternExpression is SqlConstantExpression sqlConstantExpression
-			? ((string)sqlConstantExpression.Value)?.Length == 0
-				? (SqlExpression)_fbSqlExpressionFactory.Constant(true)
-				: (SqlExpression)positionExpression
-			: _fbSqlExpressionFactory.OrElse(
-				positionExpression,
-				_fbSqlExpressionFactory.Equal(
-					_fbSqlExpressionFactory.Function("CHAR_LENGTH", new[] { patternExpression }, true, new[] { true }, typeof(int)),
-					_fbSqlExpressionFactory.Constant(0)));
-		return _fbSqlExpressionFactory.AndAlso(matchingExpression, _fbSqlExpressionFactory.AndAlso(_fbSqlExpressionFactory.IsNotNull(instance), _fbSqlExpressionFactory.IsNotNull(patternExpression)));
+		return _fbSqlExpressionFactory.AndAlso(positionExpression, _fbSqlExpressionFactory.AndAlso(_fbSqlExpressionFactory.IsNotNull(instance), _fbSqlExpressionFactory.IsNotNull(patternExpression)));
 	}
 }

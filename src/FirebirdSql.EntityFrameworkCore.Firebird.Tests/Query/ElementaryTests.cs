@@ -198,6 +198,28 @@ public class ElementaryTests : EntityFrameworkCoreTestsBase
 	}
 
 	[Test]
+	public async Task SelectStartsWithTrailingSpace()
+	{
+		await using (var db = await GetDbContext<SelectContext>())
+		{
+			var query = db.Database.SqlQueryRaw<string>(@"SELECT CAST('a' AS VARCHAR(10)) AS ""Value"" FROM RDB$DATABASE");
+			Assert.IsFalse(await query.AnyAsync(x => x.StartsWith("a ")));
+			Assert.IsFalse(await query.AnyAsync(x => x.StartsWith(EF.Parameter("a "))));
+		}
+	}
+
+	[Test]
+	public async Task SelectEndsWithTrailingSpace()
+	{
+		await using (var db = await GetDbContext<SelectContext>())
+		{
+			var query = db.Database.SqlQueryRaw<string>(@"SELECT CAST('a' AS VARCHAR(10)) AS ""Value"" FROM RDB$DATABASE");
+			Assert.IsFalse(await query.AnyAsync(x => x.EndsWith("a ")));
+			Assert.IsFalse(await query.AnyAsync(x => x.EndsWith(EF.Parameter("a "))));
+		}
+	}
+
+	[Test]
 	public async Task SelectWithCollate()
 	{
 		await using (var db = await GetDbContext<SelectContext>())

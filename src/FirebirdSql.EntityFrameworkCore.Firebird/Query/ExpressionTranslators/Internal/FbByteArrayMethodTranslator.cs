@@ -37,9 +37,24 @@ public class FbByteArrayMethodTranslator : IMethodCallTranslator
 	public SqlExpression Translate(SqlExpression instance, MethodInfo method, IReadOnlyList<SqlExpression> arguments, IDiagnosticsLogger<DbLoggerCategory.Query> logger)
 	{
 		if (method.IsGenericMethod
-			&& method.GetGenericMethodDefinition().Equals(EnumerableMethods.Contains)
+			&& arguments.Count > 0
 			&& arguments[0].Type == typeof(byte[]))
 		{
+			var definition = method.GetGenericMethodDefinition();
+			var array = _fbSqlExpressionFactory.ApplyDefaultTypeMapping(arguments[0]);
+			if (definition == EnumerableMethods.AnyWithoutPredicate)
+			{
+				return _fbSqlExpressionFactory.GreaterThan(
+					_fbSqlExpressionFactory.Function("OCTET_LENGTH", [array], true, [true], typeof(int)),
+					_fbSqlExpressionFactory.Constant(0));
+			}
+			if (definition == EnumerableMethods.FirstWithoutPredicate)
+				return TranslateIndex(array, _fbSqlExpressionFactory.Constant(1));
+			if (definition == EnumerableMethods.ElementAt)
+				return TranslateIndex(array, _fbSqlExpressionFactory.Add(arguments[1], _fbSqlExpressionFactory.Constant(1)));
+			if (definition != EnumerableMethods.Contains)
+				return null;
+
 			var value = arguments[1] is SqlConstantExpression constantValue
 				? _fbSqlExpressionFactory.Function("ASCII_CHAR", new[] { _fbSqlExpressionFactory.Constant((byte)constantValue.Value) }, false, new[] { false }, typeof(string))
 				: _fbSqlExpressionFactory.Function("ASCII_CHAR", new[] { _fbSqlExpressionFactory.Convert(_fbSqlExpressionFactory.ApplyDefaultTypeMapping(arguments[1]), typeof(byte)) }, true, new[] { true }, typeof(string));
@@ -47,12 +62,24 @@ public class FbByteArrayMethodTranslator : IMethodCallTranslator
 			return _fbSqlExpressionFactory.GreaterThan(
 				_fbSqlExpressionFactory.Function(
 					"POSITION",
-					new[] { value, _fbSqlExpressionFactory.ApplyDefaultTypeMapping(arguments[0]) },
+					new[] { value, array },
 					true,
 					new[] { true, true },
 					typeof(int)),
 				_fbSqlExpressionFactory.Constant(0));
 		}
 		return null;
+	}
+
+	SqlExpression TranslateIndex(SqlExpression array, SqlExpression oneBasedIndex)
+	{
+		var element = _fbSqlExpressionFactory.SpacedFunction("SUBSTRING", [
+			array,
+			_fbSqlExpressionFactory.Fragment("FROM"),
+			_fbSqlExpressionFactory.ApplyDefaultTypeMapping(oneBasedIndex),
+			_fbSqlExpressionFactory.Fragment("FOR"),
+			_fbSqlExpressionFactory.ApplyDefaultTypeMapping(_fbSqlExpressionFactory.Constant(1))
+		], true, [true, false, true, false, false], typeof(byte[]), array.TypeMapping);
+		return _fbSqlExpressionFactory.Convert(_fbSqlExpressionFactory.Function("ASCII_VAL", [element], true, [true], typeof(int)), typeof(byte));
 	}
 }

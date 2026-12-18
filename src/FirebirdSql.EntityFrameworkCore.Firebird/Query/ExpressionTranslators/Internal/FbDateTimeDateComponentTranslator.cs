@@ -36,6 +36,9 @@ public class FbDateTimeDateComponentTranslator : IMemberTranslator
 
 	public SqlExpression Translate(SqlExpression instance, MemberInfo member, Type returnType, IDiagnosticsLogger<DbLoggerCategory.Query> logger)
 	{
+		if (member.DeclaringType == typeof(DateTime) && member.Name == nameof(DateTime.TimeOfDay))
+			return _fbSqlExpressionFactory.Convert(instance, typeof(TimeSpan));
+
 		if (member.DeclaringType == typeof(DateTime) && member.Name == nameof(DateTime.Date))
 		{
 			return _fbSqlExpressionFactory.SpacedFunction(

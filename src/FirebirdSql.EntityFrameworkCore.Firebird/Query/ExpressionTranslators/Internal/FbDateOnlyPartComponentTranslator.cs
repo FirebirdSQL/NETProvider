@@ -48,6 +48,16 @@ public class FbDateOnlyPartComponentTranslator : IMemberTranslator
 
 	public SqlExpression Translate(SqlExpression instance, MemberInfo member, Type returnType, IDiagnosticsLogger<DbLoggerCategory.Query> logger)
 	{
+		if (member.DeclaringType == typeof(DateOnly) && member.Name == nameof(DateOnly.DayNumber))
+		{
+			return _fbSqlExpressionFactory.Convert(
+				_fbSqlExpressionFactory.Function("DATEDIFF", [
+					_fbSqlExpressionFactory.Fragment("DAY"),
+					_fbSqlExpressionFactory.ApplyDefaultTypeMapping(_fbSqlExpressionFactory.Constant(DateOnly.MinValue)),
+					instance
+				], true, [false, false, true], typeof(long)),
+				typeof(int));
+		}
 		if (!MemberMapping.TryGetValue(member, out var part))
 			return null;
 

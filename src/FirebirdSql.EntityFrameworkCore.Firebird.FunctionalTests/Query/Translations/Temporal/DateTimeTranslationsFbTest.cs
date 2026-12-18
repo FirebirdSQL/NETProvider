@@ -32,8 +32,6 @@ public class DateTimeTranslationsFbTest : DateTimeTranslationsTestBase<BasicType
 		Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
 	}
 
-
-
 	[Fact(Skip = SkipReasons.NotSupportedOnFirebird)]
 	public override Task UtcNow()
 	{
@@ -43,12 +41,6 @@ public class DateTimeTranslationsFbTest : DateTimeTranslationsTestBase<BasicType
 	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
 	public override Task subtract_and_TotalDays()
 	{
-	 	return base.subtract_and_TotalDays();
-	}
-
-	[Fact(Skip = SkipReasons.NotSupportedByProvider)]
-	public override Task TimeOfDay()
-	{
-		return base.TimeOfDay();
+		return base.subtract_and_TotalDays();
 	}
 }

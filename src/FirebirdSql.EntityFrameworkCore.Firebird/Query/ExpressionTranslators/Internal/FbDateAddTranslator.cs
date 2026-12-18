@@ -28,6 +28,14 @@ namespace FirebirdSql.EntityFrameworkCore.Firebird.Query.ExpressionTranslators.I
 
 public class FbDateAddTranslator : IMethodCallTranslator
 {
+	static readonly Dictionary<string, double> MillisecondsPerPart = new()
+	{
+		{ "DAY", TimeSpan.FromDays(1).TotalMilliseconds },
+		{ "HOUR", TimeSpan.FromHours(1).TotalMilliseconds },
+		{ "MINUTE", TimeSpan.FromMinutes(1).TotalMilliseconds },
+		{ "SECOND", TimeSpan.FromSeconds(1).TotalMilliseconds },
+	};
+
 	static readonly Dictionary<MethodInfo, string> MethodInfoDatePartMapping = new Dictionary<MethodInfo, string>
 		{
 			{  typeof(DateTime).GetRuntimeMethod(nameof(DateTime.AddYears), new[] { typeof(int) }), "YEAR" },
@@ -55,14 +63,32 @@ public class FbDateAddTranslator : IMethodCallTranslator
 
 	public SqlExpression Translate(SqlExpression instance, MethodInfo method, IReadOnlyList<SqlExpression> arguments, IDiagnosticsLogger<DbLoggerCategory.Query> logger)
 	{
-		if (!MethodInfoDatePartMapping.TryGetValue(method, out var part))
+		if (instance == null || !MethodInfoDatePartMapping.TryGetValue(method, out var part))
 			return null;
 
-		return _fbSqlExpressionFactory.ApplyDefaultTypeMapping(_fbSqlExpressionFactory.Function(
-			"DATEADD",
-			new[] { _fbSqlExpressionFactory.Fragment(part), _fbSqlExpressionFactory.ApplyDefaultTypeMapping(arguments[0]), instance },
-			true,
-			new[] { false, true, true },
-			instance.Type));
+		var amount = _fbSqlExpressionFactory.ApplyDefaultTypeMapping(arguments[0]);
+		if (amount.Type != typeof(double) || !MillisecondsPerPart.TryGetValue(part, out var scale))
+			return DateAdd(part, amount);
+
+		// Keep the original unit for whole values; Firebird accepts fractional amounts only for MILLISECOND.
+		if (amount is SqlConstantExpression constant)
+		{
+			return constant.Value is double value && double.IsFinite(value) && value != Math.Truncate(value)
+				? AddMilliseconds()
+				: DateAdd(part, amount);
+		}
+
+		var wholeAmount = _fbSqlExpressionFactory.Function("TRUNC", [amount], true, [true], typeof(double), amount.TypeMapping);
+		return _fbSqlExpressionFactory.Case(
+			[new CaseWhenClause(_fbSqlExpressionFactory.Equal(amount, wholeAmount), DateAdd(part, amount))],
+			AddMilliseconds());
+
+		SqlExpression AddMilliseconds()
+			=> DateAdd("MILLISECOND", _fbSqlExpressionFactory.Multiply(amount, _fbSqlExpressionFactory.Constant(scale)));
+
+		SqlExpression DateAdd(string datePart, SqlExpression dateAmount)
+			=> _fbSqlExpressionFactory.ApplyDefaultTypeMapping(_fbSqlExpressionFactory.Function(
+				"DATEADD", [_fbSqlExpressionFactory.Fragment(datePart), dateAmount, instance],
+				true, [false, true, true], instance.Type, instance.TypeMapping));
 	}
 }
