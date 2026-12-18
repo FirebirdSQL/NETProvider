@@ -39,12 +39,21 @@ jobs:
           path: '.\\out\\'
 
   tests:
-    name: Tests - ${{ matrix.FIREBIRD_SELECTION }} + ${{ matrix.TEST_SUITE.name }}
+    name: Tests - ${{ matrix.FIREBIRD_SELECTION.name }} + ${{ matrix.TEST_SUITE.name }}
     runs-on: windows-2025
     strategy:
       fail-fast: false
       matrix:
-        FIREBIRD_SELECTION: [FB30, FB40, FB50]
+        FIREBIRD_SELECTION:
+          - name: FB30
+            major: 3
+            url: 'https://github.com/FirebirdSQL/firebird/releases/download/v3.0.14/Firebird-3.0.14.33856-0-x64.zip'
+          - name: FB40
+            major: 4
+            url: 'https://github.com/FirebirdSQL/firebird/releases/download/v4.0.7/Firebird-4.0.7.3271-0-x64.zip'
+          - name: FB50
+            major: 5
+            url: 'https://github.com/FirebirdSQL/firebird/releases/download/v5.0.4/Firebird-5.0.4.1812-0-windows-x64.zip'
         TEST_SUITE:
           - name: FirebirdClient-Default-Compression-CryptRequired
             project: FirebirdSql.Data.FirebirdClient.Tests
@@ -83,15 +92,10 @@ jobs:
       - name: Firebird
         shell: pwsh
         run: |
-          $url = @{
-            FB30 = 'https://github.com/FirebirdSQL/firebird/releases/download/v3.0.14/Firebird-3.0.14.33856-0-x64.zip'
-            FB40 = 'https://github.com/FirebirdSQL/firebird/releases/download/v4.0.7/Firebird-4.0.7.3271-0-x64.zip'
-            FB50 = 'https://github.com/FirebirdSQL/firebird/releases/download/v5.0.4/Firebird-5.0.4.1812-0-windows-x64.zip'
-          }['${{ matrix.FIREBIRD_SELECTION }}']
-          $major = '${{ matrix.FIREBIRD_SELECTION }}'.Substring(2, 1)
+          $major = '${{ matrix.FIREBIRD_SELECTION.major }}'
           $firebirdDir = Join-Path $env:RUNNER_TEMP 'firebird'
           $archive = Join-Path $env:RUNNER_TEMP 'firebird.zip'
-          Invoke-WebRequest -Uri $url -OutFile $archive
+          Invoke-WebRequest -Uri '${{ matrix.FIREBIRD_SELECTION.url }}' -OutFile $archive
           Expand-Archive $archive -DestinationPath $firebirdDir
           $authServer = if ($major -eq '3') { 'Srp, Win_Sspi' } else { 'Srp256, Srp, Win_Sspi' }
           Add-Content (Join-Path $firebirdDir 'firebird.conf') "`nAuthServer = $authServer`nWireCrypt = Enabled"
