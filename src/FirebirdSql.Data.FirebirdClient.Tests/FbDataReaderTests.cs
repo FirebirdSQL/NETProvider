@@ -591,4 +591,62 @@ end";
 			await transaction.RollbackAsync();
 		}
 	}
+
+	[Test]
+	public async Task RecordsAffectedForReturningDmlTest()
+	{
+		await using (var transaction = await Connection.BeginTransactionAsync())
+		{
+			await using (var seed = new FbCommand("insert into test (int_field) values (100101)", Connection, transaction))
+			{
+				Assert.AreEqual(1, await seed.ExecuteNonQueryAsync());
+			}
+			await using (var seed = new FbCommand("insert into test (int_field) values (100102)", Connection, transaction))
+			{
+				Assert.AreEqual(1, await seed.ExecuteNonQueryAsync());
+			}
+
+			await using (var insert = new FbCommand("insert into test (int_field) select int_field + 100 from test where int_field in (100101, 100102) returning int_field", Connection, transaction))
+			await using (var insertReader = await insert.ExecuteReaderAsync())
+			{
+				while (await insertReader.ReadAsync())
+				{ }
+				Assert.AreEqual(2, insertReader.RecordsAffected);
+			}
+
+			await using (var update = new FbCommand("update test set int_field = int_field + 1000 where int_field in (100101, 100102) returning int_field", Connection, transaction))
+			await using (var updateReader = await update.ExecuteReaderAsync())
+			{
+				while (await updateReader.ReadAsync())
+				{ }
+				Assert.AreEqual(2, updateReader.RecordsAffected);
+			}
+
+			await using (var delete = new FbCommand("delete from test where int_field in (100201, 100202) returning int_field", Connection, transaction))
+			await using (var deleteReader = await delete.ExecuteReaderAsync())
+			{
+				while (await deleteReader.ReadAsync())
+				{ }
+				Assert.AreEqual(2, deleteReader.RecordsAffected);
+			}
+
+			await using (var noMatchUpdate = new FbCommand("update test set int_field = int_field where int_field = -100101 returning int_field", Connection, transaction))
+			await using (var noMatchUpdateReader = await noMatchUpdate.ExecuteReaderAsync())
+			{
+				while (await noMatchUpdateReader.ReadAsync())
+				{ }
+				Assert.AreEqual(0, noMatchUpdateReader.RecordsAffected);
+			}
+
+			await using (var noMatchDelete = new FbCommand("delete from test where int_field = -100101 returning int_field", Connection, transaction))
+			await using (var noMatchDeleteReader = await noMatchDelete.ExecuteReaderAsync())
+			{
+				while (await noMatchDeleteReader.ReadAsync())
+				{ }
+				Assert.AreEqual(0, noMatchDeleteReader.RecordsAffected);
+			}
+
+			await transaction.RollbackAsync();
+		}
+	}
 }

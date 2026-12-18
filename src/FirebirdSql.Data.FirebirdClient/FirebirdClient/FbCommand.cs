@@ -266,8 +266,8 @@ public sealed class FbCommand : DbCommand, IFbPreparedCommand, IDescriptorFiller
 	/// <summary>
 	/// The rows an INSERT, UPDATE or DELETE affected, or -1 for any other statement (DbCommand.ExecuteNonQuery: "For all
 	/// other types of statements, the return value is -1"; DbDataReader.RecordsAffected: "-1 for SELECT statements").
-	/// Firebird classifies INSERT ... RETURNING and DML inside an execute block as stored procedure execution; the server's
-	/// count is reported for those only when it is positive, so procedures that change no rows keep -1.
+	/// Firebird can classify DML with RETURNING as SELECT or stored procedure execution depending on server version. Preserve
+	/// those DML counts, including zero, while keeping -1 for SELECT statements and procedures that affect no rows.
 	/// </summary>
 	internal int StatementRecordsAffected
 	{
@@ -278,11 +278,28 @@ public sealed class FbCommand : DbCommand, IFbPreparedCommand, IDescriptorFiller
 				DbStatementType.Insert => RecordsAffected,
 				DbStatementType.Update => RecordsAffected,
 				DbStatementType.Delete => RecordsAffected,
+				DbStatementType.Select => RecordsAffected,
+				DbStatementType.StoredProcedure when IsDmlReturningCommand => RecordsAffected,
 				DbStatementType.StoredProcedure when RecordsAffected > 0 => RecordsAffected,
 				_ => -1,
 			};
 		}
 	}
+
+	private bool IsDmlReturningCommand
+	{
+		get
+		{
+			var commandText = CommandText.AsSpan().TrimStart();
+			return StartsWithKeyword(commandText, "INSERT")
+				|| StartsWithKeyword(commandText, "UPDATE")
+				|| StartsWithKeyword(commandText, "DELETE");
+		}
+	}
+
+	private static bool StartsWithKeyword(ReadOnlySpan<char> commandText, string keyword) =>
+		commandText.StartsWith(keyword, StringComparison.OrdinalIgnoreCase)
+		&& (commandText.Length == keyword.Length || char.IsWhiteSpace(commandText[keyword.Length]));
 
 	internal bool IsDisposed
 	{
