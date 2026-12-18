@@ -284,6 +284,11 @@ sealed class AuthBlock
 		}
 		else if (AcceptPluginName.Equals(_sspi.Name, StringComparison.Ordinal))
 		{
+			// server falls back to Win_Sspi after failed Srp login, but client did not offer it
+			if (!string.IsNullOrEmpty(User))
+			{
+				throw IscException.ForErrorCode(IscCodes.isc_login);
+			}
 			if (hasServerData)
 			{
 				ClientData = _sspi.GetClientSecurity(ServerData);
