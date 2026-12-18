@@ -81,6 +81,7 @@ jobs:
           dotnet-version: 11.0.x
 
       - name: Firebird
+        shell: pwsh
         run: |
           $firebirdDir = Join-Path $env:RUNNER_TEMP 'firebird'
           $archive = Join-Path $env:RUNNER_TEMP 'firebird.7z'
@@ -90,8 +91,7 @@ jobs:
           Add-Content $env:GITHUB_ENV "NETPROVIDER_TESTS_FBCLIENT_PATH=$(Join-Path $firebirdDir 'fbclient.dll')"
           $process = Start-Process -FilePath (Join-Path $firebirdDir 'firebird.exe') -ArgumentList '-a' -WorkingDirectory $firebirdDir -PassThru
           echo "Version: $($process.MainModule.FileVersionInfo.FileVersion)"
-        shell: pwsh
 
       - name: Tests
-        run: dotnet test --project 'src\${{ matrix.TEST_SUITE.project }}\${{ matrix.TEST_SUITE.project }}.csproj' -c ${{ env.CONFIGURATION }} --output Detailed --filter "${{ matrix.TEST_SUITE.filter }}" --report-github --report-github-summary-include-passed false
         shell: pwsh
+        run: dotnet test --project 'src\${{ matrix.TEST_SUITE.project }}\${{ matrix.TEST_SUITE.project }}.csproj' -c ${{ env.CONFIGURATION }} --output Detailed --filter "${{ matrix.TEST_SUITE.filter }}" --report-github --report-github-summary-include-passed false
