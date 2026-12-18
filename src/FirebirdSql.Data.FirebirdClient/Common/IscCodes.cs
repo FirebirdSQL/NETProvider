@@ -992,6 +992,7 @@ internal static class IscCodes
 	public const int isc_connect_reject = 335544421;
 	public const int isc_invalid_dimension = 335544458;
 	public const int isc_tra_state = 335544468;
+	public const int isc_login = 335544472;
 	public const int isc_except = 335544517;
 	public const int isc_dsql_sqlda_err = 335544583;
 	public const int isc_network_error = 335544721;
