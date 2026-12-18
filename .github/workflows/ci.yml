@@ -82,11 +82,28 @@ jobs:
 
       - name: Firebird
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          $major = '${{ matrix.FIREBIRD_SELECTION }}'.Substring(2, 1)
           $firebirdDir = Join-Path $env:RUNNER_TEMP 'firebird'
-          $archive = Join-Path $env:RUNNER_TEMP 'firebird.7z'
-          Invoke-WebRequest -Uri "https://github.com/FirebirdSQL/NETProvider-tests-infrastructure/raw/master/$('${{ matrix.FIREBIRD_SELECTION }}'.ToLower()).7z" -OutFile $archive
-          7z x -bsp0 -bso0 "-o$firebirdDir" $archive
+          $downloadDir = Join-Path $env:RUNNER_TEMP 'firebird-download'
+          $tag = gh release list -R FirebirdSQL/firebird --exclude-drafts --exclude-pre-releases --limit 100 --json tagName --jq '.[].tagName' |
+            Where-Object { $_ -match "^v$major\.\d+\.\d+$" } |
+            Sort-Object { [version]$_.Substring(1) } -Descending |
+            Select-Object -First 1
+          if (!$tag) { throw "No release found for Firebird $major." }
+          echo "Release: $tag"
+          gh release download $tag -R FirebirdSQL/firebird --pattern '*x64.zip' -D $downloadDir
+          if ($LASTEXITCODE -ne 0) { throw 'Download failed.' }
+          $archives = @(Get-ChildItem $downloadDir -Filter '*.zip')
+          if ($archives.Count -ne 1) { throw "Expected exactly one archive, found: $($archives.Name -join ', ')." }
+          Expand-Archive $archives[0].FullName -DestinationPath $firebirdDir
+          $authServer = if ($major -eq '3') { 'Srp, Win_Sspi' } else { 'Srp256, Srp, Win_Sspi' }
+          Add-Content (Join-Path $firebirdDir 'firebird.conf') "`nAuthServer = $authServer`nWireCrypt = Enabled"
+          $securityDb = Get-ChildItem $firebirdDir -Filter "security$major.fdb"
+          "create user SYSDBA password 'masterkey' using plugin Srp;`ncreate global mapping trusted_auth using plugin win_sspi from any user to user;`ncommit;" | & (Join-Path $firebirdDir 'isql.exe') -q -bail -user SYSDBA $securityDb.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'Security database setup failed.' }
           New-Item (Join-Path $firebirdDir 'firebird.log') -ItemType File | Out-Null
           Add-Content $env:GITHUB_ENV "NETPROVIDER_TESTS_FBCLIENT_PATH=$(Join-Path $firebirdDir 'fbclient.dll')"
           $process = Start-Process -FilePath (Join-Path $firebirdDir 'firebird.exe') -ArgumentList '-a' -WorkingDirectory $firebirdDir -PassThru
