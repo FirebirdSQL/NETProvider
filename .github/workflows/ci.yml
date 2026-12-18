@@ -29,8 +29,8 @@ jobs:
           dotnet-version: 11.0.x
 
       - name: Build
-        run: .\build.ps1 -Configuration ${{ env.CONFIGURATION }}
         shell: pwsh
+        run: .\build.ps1 -Configuration ${{ env.CONFIGURATION }}
 
       - name: Publish Artifacts
         uses: actions/upload-artifact@v7
