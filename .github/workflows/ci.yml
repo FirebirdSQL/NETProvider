@@ -82,23 +82,17 @@ jobs:
 
       - name: Firebird
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
+          $url = @{
+            FB30 = 'https://github.com/FirebirdSQL/firebird/releases/download/v3.0.14/Firebird-3.0.14.33856-0-x64.zip'
+            FB40 = 'https://github.com/FirebirdSQL/firebird/releases/download/v4.0.7/Firebird-4.0.7.3271-0-x64.zip'
+            FB50 = 'https://github.com/FirebirdSQL/firebird/releases/download/v5.0.4/Firebird-5.0.4.1812-0-windows-x64.zip'
+          }['${{ matrix.FIREBIRD_SELECTION }}']
           $major = '${{ matrix.FIREBIRD_SELECTION }}'.Substring(2, 1)
           $firebirdDir = Join-Path $env:RUNNER_TEMP 'firebird'
-          $downloadDir = Join-Path $env:RUNNER_TEMP 'firebird-download'
-          $tag = gh release list -R FirebirdSQL/firebird --exclude-drafts --exclude-pre-releases --limit 100 --json tagName --jq '.[].tagName' |
-            Where-Object { $_ -match "^v$major\.\d+\.\d+$" } |
-            Sort-Object { [version]$_.Substring(1) } -Descending |
-            Select-Object -First 1
-          if (!$tag) { throw "No release found for Firebird $major." }
-          echo "Release: $tag"
-          gh release download $tag -R FirebirdSQL/firebird --pattern '*x64.zip' -D $downloadDir
-          if ($LASTEXITCODE -ne 0) { throw 'Download failed.' }
-          $archives = @(Get-ChildItem $downloadDir -Filter '*.zip')
-          if ($archives.Count -ne 1) { throw "Expected exactly one archive, found: $($archives.Name -join ', ')." }
-          Expand-Archive $archives[0].FullName -DestinationPath $firebirdDir
+          $archive = Join-Path $env:RUNNER_TEMP 'firebird.zip'
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          Expand-Archive $archive -DestinationPath $firebirdDir
           $authServer = if ($major -eq '3') { 'Srp, Win_Sspi' } else { 'Srp256, Srp, Win_Sspi' }
           Add-Content (Join-Path $firebirdDir 'firebird.conf') "`nAuthServer = $authServer`nWireCrypt = Enabled"
           $securityDb = Get-ChildItem $firebirdDir -Filter "security$major.fdb"
