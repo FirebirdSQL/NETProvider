@@ -376,6 +376,15 @@ internal sealed class GdsConnection
 		}
 	}
 
+	public void SendOutOfBand(byte[] packet)
+	{
+		_firebirdNetworkHandlingWrapper.SendOutOfBand(packet);
+	}
+	public ValueTask SendOutOfBandAsync(byte[] packet, CancellationToken cancellationToken = default)
+	{
+		return _firebirdNetworkHandlingWrapper.SendOutOfBandAsync(packet, cancellationToken);
+	}
+
 	internal IResponse ProcessOperation(int operation)
 	{
 		switch (operation)

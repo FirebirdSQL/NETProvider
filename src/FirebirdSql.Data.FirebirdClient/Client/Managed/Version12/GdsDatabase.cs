@@ -15,6 +15,7 @@
 
 //$Authors = Jiri Cincura (jiri@cincura.net)
 
+using System;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -41,12 +42,13 @@ internal class GdsDatabase : Version11.GdsDatabase
 		return new GdsStatement(this, (Version10.GdsTransaction)transaction);
 	}
 
+	// Cancelling is usually done from another thread while the connection is busy (FbCommand.Cancel, a cancelled
+	// token), so the packet is sent on its own instead of through Xdr, whose output buffer belongs to that thread.
 	public override void CancelOperation(short kind)
 	{
 		try
 		{
-			SendCancelOperationToBuffer(kind);
-			Xdr.Flush();
+			_connection.SendOutOfBand(CancelOperationPacket(kind));
 			// no response, this is out-of-band
 		}
 		catch (IOException ex)
@@ -58,8 +60,7 @@ internal class GdsDatabase : Version11.GdsDatabase
 	{
 		try
 		{
-			await SendCancelOperationToBufferAsync(kind, cancellationToken).ConfigureAwait(false);
-			await Xdr.FlushAsync(cancellationToken).ConfigureAwait(false);
+			await _connection.SendOutOfBandAsync(CancelOperationPacket(kind), cancellationToken).ConfigureAwait(false);
 			// no response, this is out-of-band
 		}
 		catch (IOException ex)
@@ -68,14 +69,11 @@ internal class GdsDatabase : Version11.GdsDatabase
 		}
 	}
 
-	protected void SendCancelOperationToBuffer(short kind)
+	static byte[] CancelOperationPacket(short kind)
 	{
-		Xdr.Write(IscCodes.op_cancel);
-		Xdr.Write(kind);
-	}
-	protected async ValueTask SendCancelOperationToBufferAsync(int kind, CancellationToken cancellationToken = default)
-	{
-		await Xdr.WriteAsync(IscCodes.op_cancel, cancellationToken).ConfigureAwait(false);
-		await Xdr.WriteAsync(kind, cancellationToken).ConfigureAwait(false);
+		var packet = new byte[8];
+		Buffer.BlockCopy(TypeEncoder.EncodeInt32(IscCodes.op_cancel), 0, packet, 0, 4);
+		Buffer.BlockCopy(TypeEncoder.EncodeInt32(kind), 0, packet, 4, 4);
+		return packet;
 	}
 }
