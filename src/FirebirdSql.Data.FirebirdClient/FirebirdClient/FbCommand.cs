@@ -25,6 +25,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FirebirdSql.Data.Common;
 using FirebirdSql.Data.Logging;
+using FirebirdSql.Data.Telemetry;
 using Microsoft.Extensions.Logging;
 
 namespace FirebirdSql.Data.FirebirdClient;
@@ -506,9 +507,10 @@ public sealed class FbCommand : DbCommand, IFbPreparedCommand, IDescriptorFiller
 
 		using (var explicitCancellation = ExplicitCancellation.Enter(CancellationToken.None, Cancel))
 		{
+			var telemetry = CommandTelemetry.Start(_connection, _commandType, _commandText, returnsSet: false);
 			try
 			{
-				ExecuteCommand(CommandBehavior.Default, false);
+				ExecuteCommand(CommandBehavior.Default, false, telemetry);
 
 				if (_statement.StatementType == DbStatementType.StoredProcedure)
 				{
@@ -519,14 +521,18 @@ public sealed class FbCommand : DbCommand, IFbPreparedCommand, IDescriptorFiller
 			}
 			catch (IscException ex)
 			{
+				var exception = FbException.Create(ex);
+				telemetry?.Fail(exception);
 				RollbackImplicitTransaction();
-				throw FbException.Create(ex);
+				throw exception;
 			}
-			catch
+			catch (Exception ex)
 			{
+				telemetry?.Fail(ex);
 				RollbackImplicitTransaction();
 				throw;
 			}
+			telemetry?.Stop();
 		}
 
 		return _statement.StatementType switch
@@ -543,9 +549,10 @@ public sealed class FbCommand : DbCommand, IFbPreparedCommand, IDescriptorFiller
 
 		using (var explicitCancellation = ExplicitCancellation.Enter(cancellationToken, Cancel))
 		{
+			var telemetry = CommandTelemetry.Start(_connection, _commandType, _commandText, returnsSet: false);
 			try
 			{
-				await ExecuteCommandAsync(CommandBehavior.Default, false, explicitCancellation.CancellationToken).ConfigureAwait(false);
+				await ExecuteCommandAsync(CommandBehavior.Default, false, telemetry, explicitCancellation.CancellationToken).ConfigureAwait(false);
 
 				if (_statement.StatementType == DbStatementType.StoredProcedure)
 				{
@@ -556,14 +563,18 @@ public sealed class FbCommand : DbCommand, IFbPreparedCommand, IDescriptorFiller
 			}
 			catch (IscException ex)
 			{
+				var exception = FbException.Create(ex);
+				telemetry?.Fail(exception);
 				await RollbackImplicitTransactionAsync(explicitCancellation.CancellationToken).ConfigureAwait(false);
-				throw FbException.Create(ex);
+				throw exception;
 			}
-			catch
+			catch (Exception ex)
 			{
+				telemetry?.Fail(ex);
 				await RollbackImplicitTransactionAsync(explicitCancellation.CancellationToken).ConfigureAwait(false);
 				throw;
 			}
+			telemetry?.Stop();
 		}
 
 		return _statement.StatementType switch
@@ -583,25 +594,31 @@ public sealed class FbCommand : DbCommand, IFbPreparedCommand, IDescriptorFiller
 	{
 		CheckCommand();
 
+		CommandTelemetry telemetry;
 		using (var explicitCancellation = ExplicitCancellation.Enter(CancellationToken.None, Cancel))
 		{
+			telemetry = CommandTelemetry.Start(_connection, _commandType, _commandText, returnsSet: true);
 			try
 			{
-				ExecuteCommand(behavior, true);
+				ExecuteCommand(behavior, true, telemetry);
 			}
 			catch (IscException ex)
 			{
+				var exception = FbException.Create(ex);
+				telemetry?.Fail(exception);
 				RollbackImplicitTransaction();
-				throw FbException.Create(ex);
+				throw exception;
 			}
-			catch
+			catch (Exception ex)
 			{
+				telemetry?.Fail(ex);
 				RollbackImplicitTransaction();
 				throw;
 			}
 		}
 
-		_activeReader = new FbDataReader(this, _connection, behavior);
+		// The reader ends the telemetry, when it is closed or fails.
+		_activeReader = new FbDataReader(this, _connection, behavior, telemetry);
 		return _activeReader;
 	}
 	public new Task<FbDataReader> ExecuteReaderAsync(CommandBehavior behavior) => ExecuteReaderAsync(behavior, CancellationToken.None);
@@ -609,25 +626,31 @@ public sealed class FbCommand : DbCommand, IFbPreparedCommand, IDescriptorFiller
 	{
 		CheckCommand();
 
+		CommandTelemetry telemetry;
 		using (var explicitCancellation = ExplicitCancellation.Enter(cancellationToken, Cancel))
 		{
+			telemetry = CommandTelemetry.Start(_connection, _commandType, _commandText, returnsSet: true);
 			try
 			{
-				await ExecuteCommandAsync(behavior, true, explicitCancellation.CancellationToken).ConfigureAwait(false);
+				await ExecuteCommandAsync(behavior, true, telemetry, explicitCancellation.CancellationToken).ConfigureAwait(false);
 			}
 			catch (IscException ex)
 			{
+				var exception = FbException.Create(ex);
+				telemetry?.Fail(exception);
 				await RollbackImplicitTransactionAsync(explicitCancellation.CancellationToken).ConfigureAwait(false);
-				throw FbException.Create(ex);
+				throw exception;
 			}
-			catch
+			catch (Exception ex)
 			{
+				telemetry?.Fail(ex);
 				await RollbackImplicitTransactionAsync(explicitCancellation.CancellationToken).ConfigureAwait(false);
 				throw;
 			}
 		}
 
-		_activeReader = new FbDataReader(this, _connection, behavior);
+		// The reader ends the telemetry, when it is closed or fails.
+		_activeReader = new FbDataReader(this, _connection, behavior, telemetry);
 		return _activeReader;
 	}
 
@@ -640,9 +663,10 @@ public sealed class FbCommand : DbCommand, IFbPreparedCommand, IDescriptorFiller
 
 		using (var explicitCancellation = ExplicitCancellation.Enter(CancellationToken.None, Cancel))
 		{
+			var telemetry = CommandTelemetry.Start(_connection, _commandType, _commandText, returnsSet: false);
 			try
 			{
-				ExecuteCommand(CommandBehavior.Default, false);
+				ExecuteCommand(CommandBehavior.Default, false, telemetry);
 
 				// Gets	only the values	of the first row or
 				// the output parameters values if command is an Stored Procedure
@@ -666,14 +690,18 @@ public sealed class FbCommand : DbCommand, IFbPreparedCommand, IDescriptorFiller
 			}
 			catch (IscException ex)
 			{
+				var exception = FbException.Create(ex);
+				telemetry?.Fail(exception);
 				RollbackImplicitTransaction();
-				throw FbException.Create(ex);
+				throw exception;
 			}
-			catch
+			catch (Exception ex)
 			{
+				telemetry?.Fail(ex);
 				RollbackImplicitTransaction();
 				throw;
 			}
+			telemetry?.Stop();
 		}
 
 		return val;
@@ -687,9 +715,10 @@ public sealed class FbCommand : DbCommand, IFbPreparedCommand, IDescriptorFiller
 
 		using (var explicitCancellation = ExplicitCancellation.Enter(cancellationToken, Cancel))
 		{
+			var telemetry = CommandTelemetry.Start(_connection, _commandType, _commandText, returnsSet: false);
 			try
 			{
-				await ExecuteCommandAsync(CommandBehavior.Default, false, explicitCancellation.CancellationToken).ConfigureAwait(false);
+				await ExecuteCommandAsync(CommandBehavior.Default, false, telemetry, explicitCancellation.CancellationToken).ConfigureAwait(false);
 
 				// Gets	only the values	of the first row or
 				// the output parameters values if command is an Stored Procedure
@@ -713,14 +742,18 @@ public sealed class FbCommand : DbCommand, IFbPreparedCommand, IDescriptorFiller
 			}
 			catch (IscException ex)
 			{
+				var exception = FbException.Create(ex);
+				telemetry?.Fail(exception);
 				await RollbackImplicitTransactionAsync(explicitCancellation.CancellationToken).ConfigureAwait(false);
-				throw FbException.Create(ex);
+				throw exception;
 			}
-			catch
+			catch (Exception ex)
 			{
+				telemetry?.Fail(ex);
 				await RollbackImplicitTransactionAsync(explicitCancellation.CancellationToken).ConfigureAwait(false);
 				throw;
 			}
+			telemetry?.Stop();
 		}
 
 		return val;
@@ -1443,11 +1476,16 @@ public sealed class FbCommand : DbCommand, IFbPreparedCommand, IDescriptorFiller
 		}
 	}
 
-	private void ExecuteCommand(CommandBehavior behavior, bool returnsSet)
+	private void ExecuteCommand(CommandBehavior behavior, bool returnsSet, CommandTelemetry telemetry)
 	{
 		LogMessages.CommandExecution(Log, this);
 
 		Prepare(returnsSet);
+
+		if (telemetry != null && HasParameters)
+		{
+			telemetry.SetParameters(_parameters, _namedParameters);
+		}
 
 		if ((behavior & CommandBehavior.SequentialAccess) == CommandBehavior.SequentialAccess ||
 			(behavior & CommandBehavior.SingleResult) == CommandBehavior.SingleResult ||
@@ -1471,11 +1509,16 @@ public sealed class FbCommand : DbCommand, IFbPreparedCommand, IDescriptorFiller
 			_statement.Execute(CommandTimeout * 1000, this);
 		}
 	}
-	private async Task ExecuteCommandAsync(CommandBehavior behavior, bool returnsSet, CancellationToken cancellationToken = default)
+	private async Task ExecuteCommandAsync(CommandBehavior behavior, bool returnsSet, CommandTelemetry telemetry, CancellationToken cancellationToken = default)
 	{
 		LogMessages.CommandExecution(Log, this);
 
 		await PrepareAsync(returnsSet, cancellationToken).ConfigureAwait(false);
+
+		if (telemetry != null && HasParameters)
+		{
+			telemetry.SetParameters(_parameters, _namedParameters);
+		}
 
 		if ((behavior & CommandBehavior.SequentialAccess) == CommandBehavior.SequentialAccess ||
 			(behavior & CommandBehavior.SingleResult) == CommandBehavior.SingleResult ||

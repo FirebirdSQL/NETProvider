@@ -23,6 +23,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using FirebirdSql.Data.FirebirdClient;
+using FirebirdSql.Data.Telemetry;
 
 namespace FirebirdSql.Data.Common;
 
@@ -208,6 +209,9 @@ internal sealed class ConnectionString
 	#region Fields
 
 	private Dictionary<string, object> _options;
+
+	// Computed on first use; the options never change after Load.
+	internal ConnectionTelemetryInfo TelemetryInfo;
 
 	#endregion
 

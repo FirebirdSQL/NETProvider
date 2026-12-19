@@ -28,6 +28,7 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using FirebirdSql.Data.Common;
+using FirebirdSql.Data.Telemetry;
 using FirebirdSql.Data.Types;
 
 namespace FirebirdSql.Data.FirebirdClient;
@@ -54,6 +55,7 @@ public sealed class FbDataReader : DbDataReader
 	private int _recordsAffected;
 	private Dictionary<string, int> _columnsIndexesOrdinal;
 	private Dictionary<string, int> _columnsIndexesOrdinalCI;
+	private CommandTelemetry _telemetry;
 
 	#endregion
 
@@ -77,12 +79,13 @@ public sealed class FbDataReader : DbDataReader
 		: base()
 	{ }
 
-	internal FbDataReader(FbCommand command, FbConnection connection, CommandBehavior commandBehavior)
+	internal FbDataReader(FbCommand command, FbConnection connection, CommandBehavior commandBehavior, CommandTelemetry telemetry = null)
 	{
 		_position = StartPosition;
 		_command = command;
 		_connection = connection;
 		_commandBehavior = commandBehavior;
+		_telemetry = telemetry;
 		_fields = _command.GetFieldsDescriptor();
 
 		UpdateRecordsAffected();
@@ -146,18 +149,29 @@ public sealed class FbDataReader : DbDataReader
 		if (!IsClosed)
 		{
 			_isClosed = true;
-			if (_command != null && !_command.IsDisposed)
+			var telemetry = _telemetry;
+			_telemetry = null;
+			try
 			{
-				if (_command.CommandType == CommandType.StoredProcedure)
+				if (_command != null && !_command.IsDisposed)
 				{
-					_command.SetOutputParameters();
+					if (_command.CommandType == CommandType.StoredProcedure)
+					{
+						_command.SetOutputParameters();
+					}
+					if (_command.HasImplicitTransaction)
+					{
+						_command.CommitImplicitTransaction();
+					}
+					_command.ActiveReader = null;
 				}
-				if (_command.HasImplicitTransaction)
-				{
-					_command.CommitImplicitTransaction();
-				}
-				_command.ActiveReader = null;
 			}
+			catch (Exception ex) when (telemetry != null)
+			{
+				telemetry.Fail(ex);
+				throw;
+			}
+			telemetry?.Stop();
 			if (_connection != null && IsCommandBehavior(CommandBehavior.CloseConnection))
 			{
 				_connection.Close();
@@ -175,18 +189,29 @@ public sealed class FbDataReader : DbDataReader
 		if (!IsClosed)
 		{
 			_isClosed = true;
-			if (_command != null && !_command.IsDisposed)
+			var telemetry = _telemetry;
+			_telemetry = null;
+			try
 			{
-				if (_command.CommandType == CommandType.StoredProcedure)
+				if (_command != null && !_command.IsDisposed)
 				{
-					await _command.SetOutputParametersAsync(CancellationToken.None).ConfigureAwait(false);
+					if (_command.CommandType == CommandType.StoredProcedure)
+					{
+						await _command.SetOutputParametersAsync(CancellationToken.None).ConfigureAwait(false);
+					}
+					if (_command.HasImplicitTransaction)
+					{
+						await _command.CommitImplicitTransactionAsync(CancellationToken.None).ConfigureAwait(false);
+					}
+					_command.ActiveReader = null;
 				}
-				if (_command.HasImplicitTransaction)
-				{
-					await _command.CommitImplicitTransactionAsync(CancellationToken.None).ConfigureAwait(false);
-				}
-				_command.ActiveReader = null;
 			}
+			catch (Exception ex) when (telemetry != null)
+			{
+				telemetry.Fail(ex);
+				throw;
+			}
+			telemetry?.Stop();
 			if (_connection != null && IsCommandBehavior(CommandBehavior.CloseConnection))
 			{
 				await _connection.CloseAsync().ConfigureAwait(false);
@@ -229,7 +254,16 @@ public sealed class FbDataReader : DbDataReader
 		{
 			using (var explicitCancellation = ExplicitCancellation.Enter(CancellationToken.None, _command.Cancel))
 			{
-				_row = _command.Fetch();
+				try
+				{
+					_row = _command.Fetch();
+				}
+				catch (Exception ex) when (_telemetry != null)
+				{
+					_telemetry.Fail(ex);
+					_telemetry = null;
+					throw;
+				}
 				if (_row != null)
 				{
 					_position++;
@@ -238,6 +272,7 @@ public sealed class FbDataReader : DbDataReader
 				else
 				{
 					_eof = true;
+					StopTelemetryAtEnd();
 					return false;
 				}
 			}
@@ -259,7 +294,16 @@ public sealed class FbDataReader : DbDataReader
 		{
 			using (var explicitCancellation = ExplicitCancellation.Enter(cancellationToken, _command.Cancel))
 			{
-				_row = await _command.FetchAsync(explicitCancellation.CancellationToken).ConfigureAwait(false);
+				try
+				{
+					_row = await _command.FetchAsync(explicitCancellation.CancellationToken).ConfigureAwait(false);
+				}
+				catch (Exception ex) when (_telemetry != null)
+				{
+					_telemetry.Fail(ex);
+					_telemetry = null;
+					throw;
+				}
 				if (_row != null)
 				{
 					_position++;
@@ -268,6 +312,7 @@ public sealed class FbDataReader : DbDataReader
 				else
 				{
 					_eof = true;
+					StopTelemetryAtEnd();
 					return false;
 				}
 			}
@@ -1027,6 +1072,16 @@ public sealed class FbDataReader : DbDataReader
 	private bool IsCommandBehavior(CommandBehavior behavior)
 	{
 		return _commandBehavior.HasFlag(behavior);
+	}
+
+	// All rows were read: the operation ends now, unless closing the reader still has work to do
+	// (setting output parameters, committing the implicit transaction), in which case it ends on close.
+	private void StopTelemetryAtEnd()
+	{
+		if (_telemetry == null || _command.CommandType == CommandType.StoredProcedure || _command.HasImplicitTransaction)
+			return;
+		_telemetry.Stop();
+		_telemetry = null;
 	}
 
 	private void InitializeColumnsIndexes()

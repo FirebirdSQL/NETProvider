@@ -23,6 +23,7 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using FirebirdSql.Data.Common;
+using FirebirdSql.Data.Telemetry;
 
 namespace FirebirdSql.Data.FirebirdClient;
 
@@ -54,6 +55,9 @@ sealed class FbConnectionPoolManager : IDisposable
 		ConnectionString _connectionString;
 		Stack<Item> _available;
 		List<FbConnectionInternal> _busy;
+		// The available (high 32 bits) and busy (low 32 bits) counts, updated together under the lock,
+		// so that they can be read together without it.
+		long _counts;
 
 		public Pool(ConnectionString connectionString)
 		{
@@ -61,6 +65,14 @@ sealed class FbConnectionPoolManager : IDisposable
 			_connectionString = connectionString;
 			_available = new Stack<Item>();
 			_busy = new List<FbConnectionInternal>();
+		}
+
+		public ConnectionString ConnectionString => _connectionString;
+
+		public (int Available, int Busy) GetCounts()
+		{
+			var counts = Interlocked.Read(ref _counts);
+			return ((int)(counts >> 32), (int)counts);
 		}
 
 		public void Dispose()
@@ -83,6 +95,7 @@ sealed class FbConnectionPoolManager : IDisposable
 
 				connection = GetOrCreateConnectionImpl(out createdNew);
 				_busy.Add(connection);
+				UpdateCountsImpl();
 			}
 			return connection;
 		}
@@ -98,6 +111,7 @@ sealed class FbConnectionPoolManager : IDisposable
 				{
 					_available.Push(new Item(GetTicks(), connection));
 				}
+				UpdateCountsImpl();
 			}
 		}
 
@@ -120,6 +134,7 @@ sealed class FbConnectionPoolManager : IDisposable
 				var release = available.Except(keep).ToList();
 				Parallel.ForEach(release, x => x.Release());
 				_available = new Stack<Item>(keep);
+				UpdateCountsImpl();
 			}
 		}
 
@@ -131,12 +146,18 @@ sealed class FbConnectionPoolManager : IDisposable
 
 				CleanConnectionsImpl();
 				_available.Clear();
+				UpdateCountsImpl();
 			}
 		}
 
 		void CleanConnectionsImpl()
 		{
 			Parallel.ForEach(_available, x => x.Release());
+		}
+
+		void UpdateCountsImpl()
+		{
+			Interlocked.Exchange(ref _counts, ((long)_available.Count << 32) | (uint)_busy.Count);
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -202,6 +223,33 @@ sealed class FbConnectionPoolManager : IDisposable
 			pool.ReleaseConnection(connection, returnToAvailable);
 		}
 	}
+
+	/// <summary>
+	/// The connection counts of the pools, summed for pools of the same database (e.g. with different users).
+	/// </summary>
+	internal List<PoolStatistics> GetStatistics()
+	{
+		var result = new List<PoolStatistics>();
+		foreach (var pool in _pools.Values)
+		{
+			var info = ConnectionTelemetryInfo.Get(pool.ConnectionString);
+			var (available, busy) = pool.GetCounts();
+			var limit = pool.ConnectionString.MaxPoolSize;
+			var index = result.FindIndex(x => x.Info.PoolName == info.PoolName);
+			if (index < 0)
+			{
+				result.Add(new PoolStatistics(info, available, busy, limit));
+			}
+			else
+			{
+				var existing = result[index];
+				result[index] = new PoolStatistics(existing.Info, existing.Idle + available, existing.Used + busy, existing.Limit + limit);
+			}
+		}
+		return result;
+	}
+
+	internal readonly record struct PoolStatistics(ConnectionTelemetryInfo Info, int Idle, int Used, int Limit);
 
 	internal void ClearAllPools()
 	{

@@ -23,6 +23,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FirebirdSql.Data.Common;
 using FirebirdSql.Data.Logging;
+using FirebirdSql.Data.Telemetry;
 using Microsoft.Extensions.Logging;
 
 namespace FirebirdSql.Data.FirebirdClient;
@@ -407,6 +408,7 @@ public sealed class FbBatchCommand : IFbPreparedCommand, IDescriptorFiller, IDis
 
 		using (var explicitCancellation = ExplicitCancellation.Enter(CancellationToken.None, Cancel))
 		{
+			var telemetry = CommandTelemetry.StartBatch(_connection, _commandText, _batchParameters?.Count ?? 0);
 			try
 			{
 				result = ExecuteCommand(false);
@@ -420,13 +422,21 @@ public sealed class FbBatchCommand : IFbPreparedCommand, IDescriptorFiller, IDis
 			}
 			catch (IscException ex)
 			{
+				var exception = FbException.Create(ex);
+				telemetry?.Fail(exception);
 				RollbackImplicitTransaction();
-				throw FbException.Create(ex);
+				throw exception;
 			}
-			catch
+			catch (Exception ex)
 			{
+				telemetry?.Fail(ex);
 				RollbackImplicitTransaction();
 				throw;
+			}
+			if (telemetry != null)
+			{
+				telemetry.SetBatchResult(result);
+				telemetry.Stop();
 			}
 		}
 
@@ -440,6 +450,7 @@ public sealed class FbBatchCommand : IFbPreparedCommand, IDescriptorFiller, IDis
 
 		using (var explicitCancellation = ExplicitCancellation.Enter(cancellationToken, Cancel))
 		{
+			var telemetry = CommandTelemetry.StartBatch(_connection, _commandText, _batchParameters?.Count ?? 0);
 			try
 			{
 				result = await ExecuteCommandAsync(false, explicitCancellation.CancellationToken).ConfigureAwait(false);
@@ -453,13 +464,21 @@ public sealed class FbBatchCommand : IFbPreparedCommand, IDescriptorFiller, IDis
 			}
 			catch (IscException ex)
 			{
+				var exception = FbException.Create(ex);
+				telemetry?.Fail(exception);
 				await RollbackImplicitTransactionAsync(explicitCancellation.CancellationToken).ConfigureAwait(false);
-				throw FbException.Create(ex);
+				throw exception;
 			}
-			catch
+			catch (Exception ex)
 			{
+				telemetry?.Fail(ex);
 				await RollbackImplicitTransactionAsync(explicitCancellation.CancellationToken).ConfigureAwait(false);
 				throw;
+			}
+			if (telemetry != null)
+			{
+				telemetry.SetBatchResult(result);
+				telemetry.Stop();
 			}
 		}
 
